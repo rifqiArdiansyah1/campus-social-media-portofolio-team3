@@ -5,6 +5,7 @@ from typing import List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
 from app.schemas.auth import UserProfileResponse
+from app.schemas.bookmark import CollaborationCapabilityMixin
 
 # Regex for allowed skill custom names: letters, numbers, spaces, and common tech symbols
 SKILL_NAME_REGEX = re.compile(r"^[a-zA-Z0-9\s\+\#\.\-\/]+$")
@@ -131,7 +132,7 @@ class MyProfileResponse(UserProfileResponse):
     skills: List[UserSkillResponse] = []
 
 
-class PublicProfileResponse(BaseModel):
+class PublicProfileResponse(CollaborationCapabilityMixin):
     user_id: int
     nama: str
     jurusan: Optional[str] = None

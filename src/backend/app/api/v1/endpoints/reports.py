@@ -179,12 +179,13 @@ def cleanup_dangling_reports(db: Session) -> int:
     now = datetime.utcnow()
     subq = (
         db.query(Post.post_id)
-        .filter(or_(Post.is_deleted == True, Post.status == "dihapus"))
+        .filter(or_(Post.is_deleted.is_(True), Post.status == "dihapus"))
         .scalar_subquery()
-    )  # noqa: E712
+    )
     updated = (
         db.query(Report)
         .filter(
+            Report.post_id.isnot(None),
             Report.post_id.in_(subq),
             Report.status.in_(["baru", "diproses"]),
         )
@@ -298,6 +299,12 @@ def update_report_action(
 
     if not report:
         raise NotFoundError(code="REPORT_NOT_FOUND", detail="Laporan tidak ditemukan.")
+
+    if report.post_id is None:
+        raise InvalidInputError(
+            code="UNSUPPORTED_REPORT_TARGET",
+            detail="Tindak lanjut laporan non-postingan akan diaktifkan pada Fase 3.",
+        )
 
     post_author_jurusan = (
         report.post.user.jurusan if (report.post and report.post.user) else None

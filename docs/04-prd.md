@@ -40,12 +40,18 @@
    - Rekomendasi kolaborator AI (TF-IDF & Cosine Similarity Matcher).
    - *Quick Action Alert* bagi Moderator/Admin (jumlah postingan pending, laporan masuk, & tinjauan SKPI).
 
-### Out-of-Scope (Rilis v1.0.0 — Academic Capstone):
-- **Fitur Suka (Likes) & Komentar (Comments):** Ditunda (*deferred*) ke versi rilis berikutnya (v2.0.0).  
-  *Justifikasi Teknis & Moderasi Kampus:* Fitur komentar merupakan jalur pembuatan konten pengguna (*UGC*) baru yang membutuhkan arsitektur moderasi relasional tersendiri (sistem pelaporan komentar `reports.comment_id`, penyaringan otomatis AI-2 untuk komentar, audit trail takedown komentar prodi, serta isolasi mutual-block). Demi menjamin integritas dan keamanan ruang lingkup etika kampus pada rilis v1.0.0, interaksi difokuskan pada kolaborasi proyek, jejaring pertemanan, dan linimasa postingan terverifikasi.
-- **Fitur Chat Real-Time Direct Message Berbasis Socket:** Komunikasi kolaborasi langsung diarahkan secara aman ke kontak resmi profil mahasiswa (Email Kampus, LinkedIn, GitHub).
-- **Video Hosting Berdurasi Panjang:** Fokus media linimasa pada foto kegiatan/hasil karya + teks caption informatif.
-- **Integrasi Otomatis Payment Gateway:** Verifikasi portofolio SKPI berfokus pada validasi dokumen akademik oleh Kaprodi/Admin, bukan transaksi komersial.
+### Out-of-Scope (Rilis v1.0.0 — Academic Capstone; Bagian Fitur Dipromosikan ke v2.0.0):
+- **Fitur Suka (Likes) & Komentar (Comments):** Ditunda pada rilis v1.0.0, **resmi dipromosikan ke Ruang Lingkup v2.0.0** (`FR-13`, `FR-14`, `FR-15`) dengan arsitektur moderasi AI-2 komentar, pelaporan komentar `reports.comment_id`, *takedown* prodi, dan isolasi blokir timbal balik.
+- **Fitur Chat Direct Message Kolaborasi:** Ditunda pada rilis v1.0.0 (sebelumnya diarahkan ke kontak eksternal), **resmi dipromosikan ke Ruang Lingkup v2.0.0** (`FR-16`, `FR-17`) dengan **Model Hybrid** (bebas untuk teman + maks. 1 *Permintaan Pesan Kolaborasi* bagi non-teman).
+- **Video Hosting Berdurasi Panjang:** Tetap **Out-of-Scope** pada v2.0.0; fokus media linimasa tetap pada foto kegiatan/hasil karya + teks caption informatif (tautan video eksternal dapat disematkan di portofolio).
+- **Integrasi Otomatis Payment Gateway:** Tetap **Out-of-Scope**; verifikasi portofolio SKPI murni validasi dokumen akademik.
+
+### Tambahan Ruang Lingkup v2.0.0 (Social Engagement, Kolaborasi DM, & Utilitas Akademik):
+9. **Apresiasi Postingan (`Likes` — FR-13):** Operasi idempoten berbasis relasi unik `(post_id, user_id)` bebas *race condition* dengan *rate limit* 60 aksi/menit, hitungan per penonton yang disaring `exclude_hidden`, dan isolasi *Anti-Leak 404*. Terbuka untuk Mahasiswa maupun Staf (Kaprodi/Admin) pada feed publik.
+10. **Diskusi Komentar & Moderasi Relasional (FR-14, FR-15):** Thread maks. 1 tingkat balasan se-postingan (`parent_comment_id` via FK komposit & trigger DB), sortir `terbaru`/`terlama` *(tanpa like komentar atau sortir Terpopuler)*, prescreening wajib via AI-2 sebelum tayang publik (`menunggu_review` hanya terlihat penulis & staf), pelaporan komentar + *Post-Report Shielding*, tombstone anonim (`user_id` & `status` disembunyikan), serta kewenangan moderasi berdasarkan **prodi penulis komentar** (ter-normalisasi; fallback ke Admin bila prodi kosong/tanpa Kaprodi; tampilan *read-only* bagi Kaprodi pemilik postingan).
+11. **Direct Message (DM) Kolaborasi Model Hybrid (FR-16, FR-17):** Chat 1-on-1 khusus antar Mahasiswa via WebSocket dengan REST fallback (dan polling 30 detik di klien saat aktif). Teman (`diterima`) bebas chat; non-teman hanya dapat mengirim maks. 1 pesan pembuka ke antrean *Permintaan Kolaborasi* (maks. 5 permintaan/24 jam) dengan idempotensi `client_message_id` dan pointer `last_read_message_id`. Penolakan bersifat **senyap** (tampak `permintaan` / `request_waiting` bagi pengirim disertai **cooldown 24 jam** sebelum boleh mencoba lagi). Pemblokiran mengubah room secara dinamis menjadi *read-only* netral (`"unavailable"`, tanpa membocorkan arah blokir). Kaprodi/Admin hanya mengaudit **cuplikan snapshot pesan terlapor** (+ maks. 2 pesan sekitar) berdasarkan **prodi pengirim terlapor**, sedangkan korban lintas prodi mendapat status `"diteruskan_ke_prodi_terlapor"`.
+12. **Bookmark Profil Privat (FR-18):** Penyimpanan profil kandidat kolaborator secara privat (tanpa notifikasi ke target) dengan catatan singkat pribadi (maks. 160 karakter) dan filter *Anti-Leak* `exclude_hidden`.
+13. **Export PDF Transkrip SKPI Resmi (FR-19):** Unduhan transkrip SKPI resmi format PDF (`fpdf2` + font Unicode TTF) yang hanya memuat item berstatus `terverifikasi` sesuai bobot resmi (`skpi=1`, `sertifikat=1`, `artikel_ilmiah=2`, `proyek=0`), mencatat kode verifikasi di tabel `skpi_transcripts` (dengan endpoint lookup verifikasi), header `Cache-Control: no-store`, dan dibatasi ketat (*RBAC 403* bagi pihak tidak berhak; `404` bila saling blokir) hanya untuk Pemilik, Kaprodi se-jurusan, dan Admin.
 
 ---
 
@@ -65,6 +71,13 @@
 | **FR-10** | Fitur hapus/takedown postingan pelanggar oleh Moderator & Admin. | Moderator, Admin | US-17 |
 | **FR-11** | Rekomendasi kolaborator tim cerdas dengan algoritma TF-IDF & Cosine Similarity. | Mahasiswa | US-07, US-08 |
 | **FR-12** | Tampilan Home Dashboard terpadu yang memadukan seluruh aktivitas linimasa, jaringan, dan verifikasi. | Semua Pengguna | US-18 |
+| **FR-13** | Apresiasi (*Likes*) postingan idempoten bebas *race condition* dengan isolasi pemblokiran dan *rate limit*. | Mahasiswa, Moderator, Admin | US-19 |
+| **FR-14** | Komentar dan balasan 1 level pada postingan tayang dengan prescreening wajib AI-2 sebelum tampil publik. | Mahasiswa, Moderator, Admin | US-20 |
+| **FR-15** | Pelaporan komentar (*Post-Report Shielding*) serta antrean moderasi dan *soft-delete takedown* komentar oleh Staf. | Mahasiswa (Lapor), Moderator/Admin (Takedown) | US-21 |
+| **FR-16** | Direct Message (DM) 1-on-1 Model Hybrid (bebas untuk teman; maks. 1 *Permintaan Pesan Kolaborasi* untuk non-teman) via WebSocket + REST fallback, serta mode *read-only* netral saat terblokir. | Mahasiswa | US-22 |
+| **FR-17** | Pelaporan pesan DM dari ruang obrolan dan audit cuplikan pesan terlapor menjaga privasi (*privacy-preserving snippet*) oleh Staf. | Mahasiswa (Lapor), Moderator/Admin (Audit) | US-23 |
+| **FR-18** | Bookmark Profil secara privat beserta catatan pribadi kandidat kolaborasi dan penyaringan *Anti-Leak*. | Mahasiswa, Moderator | US-24 |
+| **FR-19** | Pratinjau dan unduhan Export PDF Transkrip SKPI Resmi khusus capaian `terverifikasi` dengan kontrol akses ketat (Pemilik, Kaprodi se-prodi, Admin). | Mahasiswa (Milik Sendiri), Moderator (Se-Prodi), Admin | US-25 |
 
 ---
 

@@ -13,9 +13,21 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.exceptions import ConflictError, ForbiddenError, InvalidInputError, NotFoundError
+from app.core.exceptions import (
+    ConflictError,
+    ForbiddenError,
+    InvalidInputError,
+    NotFoundError,
+    NotImplementedStubError,
+)
 from app.core.security import can_moderate, get_current_user
 from app.models.entities import Friendship, ModerationRecord, Post, PostSkill, Report, Skill, User
+from app.schemas.comment import (
+    CommentCreateRequest,
+    CommentDetailResponse,
+    CommentThreadResponse,
+)
+from app.schemas.like import PostLikerListResponse, PostLikeStatusResponse
 from app.schemas.post import (
     PostAuthorResponse,
     PostCreate,
@@ -154,6 +166,15 @@ def format_post_detail(post: Post, current_user: User) -> PostDetailResponse:
     can_edit = is_owner and (post.status in ("draft", "revisi", "ditolak"))
     can_takedown = is_staff and not post.is_deleted and (current_user.role == "admin" or not author_is_staff)
     can_report = not is_owner and not post.is_deleted and not has_active_report
+    is_interactive_post = (not post.is_deleted) and (post.status in ("tayang", "direview"))
+    can_like = is_interactive_post
+    can_comment = is_interactive_post
+    can_message_author = (
+        (not is_owner)
+        and (not post.is_deleted)
+        and (current_user.role == "mahasiswa")
+        and (not author_is_staff)
+    )
 
     # 4. Author detail
     author_info = PostAuthorResponse(
@@ -192,6 +213,12 @@ def format_post_detail(post: Post, current_user: User) -> PostDetailResponse:
         can_report=can_report,
         can_edit=can_edit,
         reported_by_me=has_active_report,
+        likes_count=0,
+        comments_count=0,
+        is_liked=False,
+        can_like=can_like,
+        can_comment=can_comment,
+        can_message_author=can_message_author,
     )
 
 
@@ -838,3 +865,92 @@ def delete_post(
         is_staff_takedown=False,
     )
     return {"message": "Postingan berhasil dihapus.", "post_id": post.post_id}
+
+
+# ============================================================================
+# ENDPOINT STUB v2.0 (LIKES & KOMENTAR)
+# ============================================================================
+
+
+@router.put(
+    "/{id}/like",
+    response_model=PostLikeStatusResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Berikan Apresiasi Like pada Postingan secara Idempoten (Stub v2.0)",
+    openapi_extra={"x-stub": True},
+)
+def like_post(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Menambahkan apresiasi like pada postingan yang tayang (idempoten; Mahasiswa, Kaprodi, Admin)."""
+    raise NotImplementedStubError("PUT /posts/{id}/like")
+
+
+@router.delete(
+    "/{id}/like",
+    response_model=PostLikeStatusResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Batalkan Apresiasi Like pada Postingan secara Idempoten (Stub v2.0)",
+    openapi_extra={"x-stub": True},
+)
+def unlike_post(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Menghapus apresiasi like pengguna aktif pada postingan secara idempoten."""
+    raise NotImplementedStubError("DELETE /posts/{id}/like")
+
+
+@router.get(
+    "/{id}/likes",
+    response_model=PostLikerListResponse,
+    summary="Daftar Sivitas yang Memberi Like pada Postingan (Stub v2.0)",
+    openapi_extra={"x-stub": True},
+)
+def list_post_likes(
+    id: int,
+    page: int = Query(1, ge=1),
+    limit: int = Query(20, ge=1, le=50),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Mengambil daftar pemberi like pada postingan (terfilter exclude_hidden)."""
+    raise NotImplementedStubError("GET /posts/{id}/likes")
+
+
+@router.get(
+    "/{id}/comments",
+    response_model=CommentThreadResponse,
+    summary="Daftar Komentar & Preview Balasan pada Postingan (Stub v2.0)",
+    openapi_extra={"x-stub": True},
+)
+def list_post_comments(
+    id: int,
+    sort: Literal["terbaru", "terlama"] = Query("terbaru"),
+    cursor: Optional[str] = Query(None, description="Opaque cursor pagination"),
+    limit: int = Query(20, ge=1, le=50),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Mengambil utas komentar tingkat-0 beserta maksimal 3 pratinjau balasan dan status tombstone anonim."""
+    raise NotImplementedStubError("GET /posts/{id}/comments")
+
+
+@router.post(
+    "/{id}/comments",
+    response_model=CommentDetailResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Tambahkan Komentar atau Balasan pada Postingan + Pra-skrining AI-2 (Stub v2.0)",
+    openapi_extra={"x-stub": True},
+)
+def create_post_comment(
+    id: int,
+    payload: CommentCreateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Membuat komentar/balasan tingkat-1 dengan klasifikasi moderasi AI-2 dan badge peran resmi."""
+    raise NotImplementedStubError("POST /posts/{id}/comments")

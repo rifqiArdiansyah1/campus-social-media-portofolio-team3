@@ -173,7 +173,15 @@ export function ModerationQueueScreen({ onBack }: ModerationQueueScreenProps) {
       </View>
 
       <Text style={styles.reportReason}>Alasan: {item.alasan}</Text>
-      <Text style={styles.reportPostSnippet}>Post ID: #{item.post_id}</Text>
+      <Text style={styles.reportPostSnippet}>
+        {item.post_id != null
+          ? `Post ID: #${item.post_id}`
+          : item.comment_id != null
+            ? `Komentar ID: #${item.comment_id}`
+            : item.message_id != null
+              ? `Pesan DM ID: #${item.message_id}`
+              : 'Target Laporan'}
+      </Text>
 
       {Boolean(item.post) && (
         <View style={styles.postPreviewBox}>
@@ -186,21 +194,25 @@ export function ModerationQueueScreen({ onBack }: ModerationQueueScreenProps) {
         </View>
       )}
 
-      <View style={styles.actionButtonsRow}>
-        <Button
-          title="Takedown Post"
-          variant="danger"
-          size="sm"
-          onPress={() =>
-            postDecisionMutation.mutate({
-              postId: item.post_id,
-              decision: 'hapus_konten',
-              note: `Dihapus berdasarkan laporan: ${item.alasan}`,
-            })
-          }
-          style={{ flex: 1 }}
-        />
-      </View>
+      {item.post_id != null && (
+        <View style={styles.actionButtonsRow}>
+          <Button
+            title="Takedown Post"
+            variant="danger"
+            size="sm"
+            onPress={() => {
+              if (item.post_id != null) {
+                postDecisionMutation.mutate({
+                  postId: item.post_id,
+                  decision: 'hapus_konten',
+                  note: `Dihapus berdasarkan laporan: ${item.alasan}`,
+                });
+              }
+            }}
+            style={{ flex: 1 }}
+          />
+        </View>
+      )}
     </View>
   );
 

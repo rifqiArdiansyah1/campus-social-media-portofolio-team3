@@ -5,9 +5,14 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.database import get_db
-from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, NotImplementedStubError
 from app.core.security import apply_moderation_scope, can_moderate, require_roles
 from app.models.entities import ModerationRecord, Post, Report, User
+from app.schemas.comment import (
+    CommentDecisionRequest,
+    CommentDecisionResponse,
+    CommentModerationQueueItemResponse,
+)
 from app.schemas.moderation import (
     ModerationDecisionRequest,
     ModerationQueueItemResponse,
@@ -321,6 +326,37 @@ def get_moderation_summary(
     counts = get_staff_queue_counts(db, current_user)
     return ModerationSummaryResponse(
         post_menunggu=counts["post_menunggu"],
+        comment_menunggu=counts["comment_menunggu"],
         laporan_baru=counts["laporan_baru"],
         portofolio_menunggu=counts["portofolio_menunggu"],
     )
+
+
+@router.get(
+    "/comments/queue",
+    response_model=List[CommentModerationQueueItemResponse],
+    summary="Antrean Komentar AI Triage & Dilaporkan (Kaprodi Se-Prodi & Admin Stub v2.0)",
+    openapi_extra={"x-stub": True},
+)
+def get_comment_moderation_queue(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("moderator", "admin")),
+):
+    """Mengambil antrean komentar berisiko berdasarkan yurisdiksi prodi penulis komentar (+ read-only lintas prodi)."""
+    raise NotImplementedStubError("GET /moderation/comments/queue")
+
+
+@router.post(
+    "/comments/{comment_id}/decision",
+    response_model=CommentDecisionResponse,
+    summary="Keputusan Moderasi Komentar oleh Kaprodi/Admin (Stub v2.0)",
+    openapi_extra={"x-stub": True},
+)
+def submit_comment_moderation_decision(
+    comment_id: int,
+    payload: CommentDecisionRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("moderator", "admin")),
+):
+    """Menerapkan keputusan moderasi manusia (setujui/tolak/minta_revisi/hapus_konten) pada komentar."""
+    raise NotImplementedStubError("POST /moderation/comments/{comment_id}/decision")

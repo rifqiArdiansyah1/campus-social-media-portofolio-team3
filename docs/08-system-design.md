@@ -264,6 +264,19 @@ erDiagram
     users ||--o{ friendships : "addressee_id"
     users ||--o{ user_blocks : "blocker_id"
     users ||--o{ user_blocks : "blocked_id"
+    users ||--o{ post_likes : "menyukai"
+    posts ||--o{ post_likes : "disukai"
+    users ||--o{ post_comments : "menulis"
+    posts ||--o{ post_comments : "memiliki"
+    post_comments ||--o{ post_comments : "membalas (1 level)"
+    post_comments ||--o{ moderation_records : "ditinjau"
+    post_comments ||--o{ reports : "dilaporkan"
+    users ||--o{ conversations : "participant_one / two"
+    conversations ||--o{ messages : "berisi"
+    users ||--o{ messages : "mengirim"
+    messages ||--o{ reports : "dilaporkan"
+    users ||--o{ user_bookmarks : "menyimpan"
+    users ||--o{ skpi_transcripts : "transkrip_resmi"
     skills ||--o{ user_skills : ""
     skills ||--o{ portfolio_skills : ""
     skills ||--o{ post_skills : ""
@@ -413,12 +426,20 @@ erDiagram
 | **US-16** Tinjauan Portofolio oleh Kaprodi | UC-16 | AD-03 | `portfolio_items` (`status_verifikasi`, `diverifikasi_oleh`) |
 | **US-17** Hapus / Takedown Postingan | UC-17 | AD-01 | `posts` (`is_deleted`, `deleted_by`, `alasan_hapus`) |
 | **US-18** Home Dashboard Terpadu | UC-04 | AD-02 | `posts`, `friendships`, `portfolio_items`, `recommendation_logs` |
+| **US-19** Apresiasi / Likes Postingan (v2.0) | UC-08 | AD-01 | `post_likes`, `posts`, `notifications` |
+| **US-20** Komentar & Reply 1 Level + AI-2 (v2.0) | UC-08, UC-09 | AD-01 | `post_comments`, `moderation_records`, `notifications` |
+| **US-21** Pelaporan & Takedown Komentar (v2.0) | UC-14, UC-15, UC-17 | AD-01 | `reports`, `post_comments`, `moderation_records` |
+| **US-22** Direct Message Hybrid & Request (v2.0) | UC-05, UC-12 | AD-02 | `conversations`, `messages`, `friendships`, `user_blocks` |
+| **US-23** Pelaporan & Audit Snapshot DM (v2.0) | UC-14, UC-15 | AD-01 | `reports`, `messages`, `conversations` |
+| **US-24** Bookmark Profil Privat (v2.0) | UC-10, UC-11 | AD-02 | `user_bookmarks`, `user_blocks` |
+| **US-25** Export PDF & Verifikasi SKPI (v2.0) | UC-07, UC-16 | AD-03 | `portfolio_items`, `skpi_transcripts`, `users` |
 
 ---
 
 ## 6. Keputusan Desain & Aturan Bisnis
 
-1. **Role Kaprodi sebagai Moderator:** Kaprodi memiliki peran pengawasan setingkat Program Studi. Kaprodi TI hanya meninjau antrean validasi SKPI dan moderasi postingan yang berasal dari mahasiswa prodi Teknik Informatika. Admin universitas memiliki wewenang lintas prodi.
-2. **Soft Delete Postingan (Takedown):** Postingan yang dihapus oleh moderator/admin tidak langsung dihapus permanen dari basis data, melainkan disembunyikan menggunakan penanda `is_deleted = TRUE` serta mencatat `deleted_by`, `deleted_at`, dan `alasan_hapus` untuk menjaga transparansi audit.
-3. **Pencatatan SKPI & Artikel Ilmiah Terverifikasi:** Hanya portofolio dengan status `terverifikasi` yang akan dihitung sebagai poin SKPI resmi pada transkrip pendamping mahasiswa.
-4. **Agregasi Dashboard Home:** Dashboard Home menyajikan *All-in-One Feed*: postingan mahasiswa, permintaan pertemanan tertunda, capaian SKPI terbaru, rekomendasi kolaborator AI, dan alert ringkasan review untuk Kaprodi/Admin.
+1. **Role Kaprodi sebagai Moderator:** Kaprodi memiliki peran pengawasan setingkat Program Studi menggunakan `jurusan` ter-normalisasi. Untuk postingan, portofolio, komentar, dan laporan DM, kewenangan mengikuti prodi **penulis konten / pengirim terlapor** (Admin memiliki wewenang lintas prodi dan menangani item tanpa prodi/Kaprodi). Kaprodi pemilik postingan melihat komentar lintas prodi secara *read-only*, dan pelapor lintas prodi mendapat status `"diteruskan_ke_prodi_terlapor"`.
+2. **Soft Delete Postingan, Komentar, & Bukti Snapshot Audit:** Konten yang di-takedown memakai `is_deleted = TRUE` + `deleted_by_role` dan tidak melanggar constraint saat akun staf dihapus (`ON DELETE SET NULL`). Tabel audit (`reports`, `moderation_records`) menyimpan `content_snapshot` (dan `context_snapshot_json` untuk DM) dengan FK `ON DELETE SET NULL` agar bukti tetap utuh.
+3. **Pencatatan & Export PDF SKPI Terverifikasi:** Hanya portofolio berstatus `terverifikasi` yang dihitung sebagai poin SKPI resmi dan dicetak ke PDF melalui tabel verifikasi `skpi_transcripts`.
+4. **Agregasi Dashboard Home:** Dashboard Home menyajikan *All-in-One Feed*: postingan mahasiswa, permintaan pertemanan tertunda, capaian SKPI terbaru, rekomendasi kolaborator AI, dan alert ringkasan review (termasuk antrean komentar AI) untuk Kaprodi/Admin.
+5. **Privasi Blokir Zero-Leakage & DM Hybrid:** Seluruh permukaan v2 menyembunyikan status blokir dari pihak terblokir (`404` / `"unavailable"` tanpa `is_blocked_pair`). Penolakan permintaan DM bersifat senyap (`permintaan` / `request_waiting`) disertai masa tenggang 24 jam sebelum pengirim dapat mengajukan permintaan baru.

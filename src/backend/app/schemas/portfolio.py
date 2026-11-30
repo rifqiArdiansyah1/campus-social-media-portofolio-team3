@@ -377,3 +377,57 @@ class SkpiSummaryResponse(BaseModel):
 class SignedUrlResponse(BaseModel):
     signed_url: str
     expires_in: int
+
+
+class SkpiCategoryBreakdown(BaseModel):
+    skpi: int = 0
+    sertifikat: int = 0
+    artikel_ilmiah: int = 0
+    proyek: int = 0
+
+
+class SkpiTranscriptStudentInfo(BaseModel):
+    user_id: int
+    nama: str
+    nim: Optional[str] = None
+    jurusan: Optional[str] = None
+    angkatan: Optional[int] = None
+
+
+class SkpiTranscriptItemResponse(BaseModel):
+    portfolio_id: int
+    judul: str
+    kategori: Literal["skpi", "sertifikat", "artikel_ilmiah", "proyek"]
+    penerbit: Optional[str] = None
+    nomor_dokumen_masked: Optional[str] = None
+    tanggal_terbit: Optional[date] = None
+    poin_skpi: int = 0
+    verified_at: Optional[datetime] = None
+    verifier_nama: Optional[str] = None
+
+
+class SkpiTranscriptPreviewResponse(BaseModel):
+    student: SkpiTranscriptStudentInfo
+    total_poin: int = Field(0, ge=0)
+    total_terverifikasi: int = Field(0, ge=0)
+    jumlah_per_kategori: SkpiCategoryBreakdown = Field(default_factory=SkpiCategoryBreakdown)
+    poin_per_kategori: SkpiCategoryBreakdown = Field(default_factory=SkpiCategoryBreakdown)
+    items: List[SkpiTranscriptItemResponse] = Field(default_factory=list)
+    can_view_transcript: bool = False
+    can_download_pdf: bool = False
+    disabled_reason: Optional[str] = None
+    verification_code: Optional[str] = None
+    generated_at: Optional[datetime] = None
+
+
+class SkpiTranscriptVerifyResponse(BaseModel):
+    is_valid: bool
+    verification_code: str
+    student_nama: str
+    student_nim: Optional[str] = None
+    student_jurusan: Optional[str] = None
+    student_angkatan: Optional[int] = None
+    total_poin: int = Field(0, ge=0)
+    total_terverifikasi: int = Field(0, ge=0)
+    issued_at: datetime
+    issuer_role_label: Optional[str] = None

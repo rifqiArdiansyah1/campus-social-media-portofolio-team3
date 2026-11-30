@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class PostAuthorResponse(BaseModel):
@@ -132,6 +132,12 @@ class PostDetailResponse(BaseModel):
     can_report: bool = False
     can_edit: bool = False
     reported_by_me: bool = False
+    likes_count: int = 0
+    comments_count: int = 0
+    is_liked: bool = False
+    can_like: bool = False
+    can_comment: bool = False
+    can_message_author: bool = False
 
 
 class PostFeedResponse(BaseModel):

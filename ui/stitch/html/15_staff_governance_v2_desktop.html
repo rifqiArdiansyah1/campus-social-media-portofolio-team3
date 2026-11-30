@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-primary": "#ffffff", "secondary-container": "#86f2e4", "tertiary-fixed-dim": "#ffb95f", "primary-fixed": "#e3dfff", "inverse-on-surface": "#eef0ff", "surface-bright": "#faf8ff", "on-surface": "#131b2e", "surface-container-high": "#e2e7ff", "surface-container-highest": "#dae2fd", "surface-container-lowest": "#ffffff", "surface-container": "#eaedff", "on-primary-container": "#c1beff", "background": "#faf8ff", "recruiting-coral": "#F43F5E", "tertiary-container": "#744800", "secondary": "#006a61", "surface-dim": "#d2d9f4", "surface-variant": "#dae2fd", "on-tertiary-fixed": "#2a1700", "on-tertiary": "#ffffff", "error-container": "#ffdad6", "tertiary": "#553300", "inverse-primary": "#c3c0ff", "surface-tint": "#5148d7", "on-surface-variant": "#464554", "primary-fixed-dim": "#c3c0ff", "surface-container-low": "#f2f3ff", "primary-container": "#4338ca", "on-background": "#131b2e", "border-subtle": "#E2E8F0", "surface-card": "#FFFFFF", "on-tertiary-fixed-variant": "#653e00", "on-secondary-fixed-variant": "#005049", "on-primary-fixed-variant": "#372abf", "on-primary-fixed": "#100069", "match-emerald": "#10B981", "on-error": "#ffffff", "on-secondary-container": "#006f66", "surface": "#faf8ff", "on-secondary-fixed": "#00201d", "on-tertiary-container": "#ffb759", "outline-variant": "#c7c4d7", "on-error-container": "#93000a", "surface-canvas": "#F8FAFC", "primary": "#2a14b4", "error": "#ba1a1a", "secondary-fixed-dim": "#6bd8cb", "secondary-fixed": "#89f5e7", "on-secondary": "#ffffff", "tertiary-fixed": "#ffddb8", "outline": "#777586", "inverse-surface": "#283044" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xs": "0.25rem", "space-lg": "1.5rem", "margin": "1.5rem", "space-md": "1rem", "margin-mobile": "1rem", "space-sm": "0.5rem", "space-xl": "2rem", "gutter-mobile": "0.75rem", "gutter": "1rem" }, "fontFamily": { "display": [ "Plus Jakarta Sans" ], "body-sm": [ "Plus Jakarta Sans" ], "headline-lg": [ "Plus Jakarta Sans" ], "headline-sm": [ "Plus Jakarta Sans" ], "label-lg": [ "Inter" ], "body-lg": [ "Plus Jakarta Sans" ], "code": [ "Inter" ], "headline-lg-mobile": [ "Plus Jakarta Sans" ], "label-md": [ "Inter" ], "label-sm": [ "Inter" ], "headline-md": [ "Plus Jakarta Sans" ], "body-md": [ "Plus Jakarta Sans" ] }, "fontSize": { "display": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "800" } ], "body-sm": [ "12px", { "lineHeight": "16px", "fontWeight": "400" } ], "headline-lg": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" } ], "headline-sm": [ "18px", { "lineHeight": "24px", "fontWeight": "600" } ], "label-lg": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" } ], "body-lg": [ "16px", { "lineHeight": "24px", "fontWeight": "400" } ], "code": [ "12px", { "lineHeight": "16px", "fontWeight": "500" } ], "headline-lg-mobile": [ "24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" } ], "label-md": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" } ], "label-sm": [ "10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" } ], "headline-md": [ "20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "body-md": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ] } } } }</script></head><body class="bg-surface-canvas font-body-md text-body-md text-on-surface min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-card border-r border-border-subtle z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="p-space-lg border-b border-border-subtle flex items-start gap-space-sm"><div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shadow-sm shrink-0"><span class="material-symbols-outlined text-[24px]">local_police</span></div><div class="flex flex-col min-w-0"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight truncate">CampusFolio</span><div class="inline-flex items-center gap-1.5 mt-0.5"><span class="w-1.5 h-1.5 rounded-full bg-match-emerald shrink-0"></span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider truncate">MODERATOR (Kaprodi TI)</span></div></div></div><nav class="px-space-md py-space-lg flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-label-md rounded-lg shadow-sm"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="beranda-utama" href="#"><span class="material-symbols-outlined text-[20px]">home</span><span>Beranda Utama</span></a><a aria-current="page" class="flex items-center justify-between px-space-md py-2.5 transition-colors bg-primary-container text-on-primary font-label-md rounded-lg shadow-sm" data-path="moderasi" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">verified_user</span><span>Moderasi</span></div><span class="w-2 h-2 rounded-full bg-primary-fixed-dim"></span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="verifikasi-skpi" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">verified</span><span>Verifikasi SKPI</span></div><span class="px-2 py-0.5 rounded-full bg-surface-container-high font-code text-code text-primary font-semibold">5</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="laporan-sivitas" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">flag</span><span>Laporan Sivitas</span></div><span class="px-2 py-0.5 rounded-full bg-error-container font-code text-code text-recruiting-coral font-bold">3</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="log-audit-&amp;-kebijakan" href="#"><span class="material-symbols-outlined text-[20px]">gavel</span><span>Log Audit &amp; Kebijakan</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="pengaturan-prodi" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span>Pengaturan Prodi</span></a></nav></div><div class="p-space-md border-t border-border-subtle bg-surface-container-low/50"><div class="p-space-md rounded-lg bg-surface-card border border-border-subtle shadow-sm flex flex-col gap-2"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-primary text-[20px]">person</span></div><div class="min-w-0 flex-1"><p class="font-label-md text-label-md font-semibold text-on-surface truncate">Dr. Ir. Budi Santoso, M.T.</p><p class="font-body-sm text-body-sm text-on-surface-variant truncate">Kaprodi Teknik Informatika</p></div></div><div class="flex items-center justify-between pt-1.5 border-t border-border-subtle/80"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-match-emerald"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Online</span></div><span class="font-code text-code text-outline text-[11px] flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">lock</span>Sesi Terenkripsi</span></div></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-card/90 backdrop-blur-xl border-b border-border-subtle z-40 px-space-lg"><div class="h-16 w-full flex items-center justify-between gap-space-lg"><div class="relative flex-1 max-w-xl"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span><input class="w-full pl-10 pr-4 py-2 bg-surface-canvas rounded-lg border border-border-subtle text-on-surface placeholder:text-outline font-label-md text-label-md focus:outline-none focus:border-primary-container focus:bg-surface-card transition-all" placeholder="Cari ID kasus, NIM mahasiswa, atau kata kunci moderasi..." type="text"/></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-border-subtle"><span class="w-2 h-2 rounded-full bg-match-emerald animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface-variant">DIKTI Sandbox: Terhubung</span></div><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-subtle text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors font-label-md text-label-md" type="button"><span class="material-symbols-outlined text-[18px]">help_outline</span><span>Bantuan Tata Kelola</span></button><button class="relative p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-recruiting-coral text-on-primary font-code text-[10px] font-bold">6</span></button><div class="h-6 w-px bg-border-subtle"></div><div class="flex items-center gap-2 pl-1 cursor-pointer"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="material-symbols-outlined text-outline text-[18px]">expand_more</span></div></div></div></header><main class="w-full pt-16 bg-surface-canvas flex-1"><div class="flex flex-col w-full">
+<div class="p-space-lg flex flex-col gap-space-lg max-w-[1440px] mx-auto w-full">
+<!-- Top Notice & Header Section -->
+<div class="flex flex-col gap-space-md">
+<!-- SLA & Compliance Tracker Bar -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm bg-surface-card p-3 rounded-lg shadow-sm">
+<div class="flex items-center gap-2">
+<span class="flex h-2 w-2 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-match-emerald opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-match-emerald"></span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold tracking-wide uppercase">SLA Tinjauan Etik: Maks. 24 Jam</span>
+<span class="text-outline text-body-sm">•</span>
+<span class="font-code text-code text-primary font-medium bg-primary-fixed/40 px-2 py-0.5 rounded">AI Engine v2.4 Active</span>
+</div>
+<div class="flex items-center gap-4 text-outline font-label-sm text-label-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-match-emerald">verified</span>
+            Kepatuhan UU PDP No. 27/2022
+          </span>
+<span class="text-surface-dim">|</span>
+<span class="font-code text-code text-on-surface-variant">Zona Waktu: WIB (UTC+7)</span>
+</div>
+</div>
+<!-- Main Header Row -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md bg-surface-card p-space-lg rounded-xl shadow-sm">
+<div class="flex flex-col gap-1.5">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Pusat Tata Kelola &amp; Moderasi Staf</h1>
+<span class="bg-primary-fixed text-on-primary-fixed font-label-md text-label-md px-3 py-1 rounded-full font-semibold inline-flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">domain</span>
+              Lingkup: Teknik Informatika
+            </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Platform pengawasan konten terotomasi, penyelesaian eskalasi sivitas akademika, dan validasi rekognisi SKPI prodi.
+          </p>
+</div>
+<!-- Action Controls -->
+<div class="flex flex-wrap items-center gap-2.5 shrink-0">
+<button class="inline-flex items-center gap-2 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md px-3.5 py-2.5 rounded-lg transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-outline">calendar_today</span>
+<span>7 Hari Terakhir</span>
+<span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
+</button>
+<button class="inline-flex items-center gap-2 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md px-4 py-2.5 rounded-lg transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">download</span>
+<span>Ekspor Berita Acara Moderasi</span>
+</button>
+<button class="inline-flex items-center gap-2 bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md px-4 py-2.5 rounded-lg transition-all shadow-sm active:scale-[0.98]" id="refreshQueueBtn" type="button">
+<span class="material-symbols-outlined text-[18px] transition-transform duration-700" id="refreshIcon">refresh</span>
+<span>Refresh Antrean</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 4-Column KPI Metric Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Card 1: Postingan AI -->
+<div class="bg-surface-card p-space-md rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Antrean Postingan AI</span>
+<span class="font-display text-display text-on-surface mt-1">4</span>
+</div>
+<div class="w-11 h-11 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">article</span>
+</div>
+</div>
+<div class="mt-space-md pt-2.5 bg-surface-container-low/60 -mx-space-md -mb-space-md px-space-md pb-space-md rounded-b-xl flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">warning</span>
+<span class="font-body-sm text-body-sm text-tertiary font-semibold">2 butuh eskalasi prodi</span>
+</div>
+</div>
+<!-- Card 2: Komentar AI (ACTIVE SELECTED STATE) -->
+<div class="bg-surface-card p-space-md rounded-xl shadow-md cursor-pointer flex flex-col justify-between relative ring-2 ring-primary-container bg-gradient-to-b from-primary-fixed/20 to-surface-card">
+<div class="absolute -top-2.5 right-4 bg-primary-container text-on-primary font-code text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full shadow-sm">
+          Aktif Dipilih
+        </div>
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary font-bold">Antrean Komentar AI</span>
+<span class="font-display text-display text-primary mt-1">6</span>
+</div>
+<div class="w-11 h-11 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[24px]">forum</span>
+</div>
+</div>
+<div class="mt-space-md pt-2.5 bg-error-container/40 -mx-space-md -mb-space-md px-space-md pb-space-md rounded-b-xl flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-error">gavel</span>
+<span class="font-body-sm text-body-sm text-error font-semibold">4 terindikasi ujaran kasar/leetspeak</span>
+</div>
+</div>
+<!-- Card 3: Laporan DM & Sivitas -->
+<div class="bg-surface-card p-space-md rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Laporan Interaksi &amp; DM</span>
+<span class="font-display text-display text-on-surface mt-1">3</span>
+</div>
+<div class="w-11 h-11 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">lock_person</span>
+</div>
+</div>
+<div class="mt-space-md pt-2.5 bg-surface-container-low/60 -mx-space-md -mb-space-md px-space-md pb-space-md rounded-b-xl flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+<span class="font-body-sm text-body-sm text-secondary font-semibold">Privasi terenkripsi sandbox</span>
+</div>
+</div>
+<!-- Card 4: Verifikasi SKPI -->
+<div class="bg-surface-card p-space-md rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Verifikasi SKPI Mahasiswa</span>
+<span class="font-display text-display text-on-surface mt-1">5</span>
+</div>
+<div class="w-11 h-11 rounded-lg bg-surface-container-high text-match-emerald flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">school</span>
+</div>
+</div>
+<div class="mt-space-md pt-2.5 bg-surface-container-low/60 -mx-space-md -mb-space-md px-space-md pb-space-md rounded-b-xl flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-match-emerald">event_available</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Sidang yudisium pekan ini</span>
+</div>
+</div>
+</div>
+<!-- Segmented Queue Controls & Filter Bar -->
+<div class="bg-surface-card rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Tabs Strip -->
+<div class="flex items-center gap-2 px-space-lg pt-2 bg-surface-container-low/40 overflow-x-auto">
+<button class="px-4 py-3 font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" type="button">
+          Postingan AI (4)
+        </button>
+<button class="px-4 py-3 font-label-md text-label-md text-primary font-bold shadow-[inset_0_-2px_0_0_#4338CA] whitespace-nowrap flex items-center gap-2" type="button">
+<span>Komentar AI (6)</span>
+<span class="w-2 h-2 rounded-full bg-error"></span>
+</button>
+<button class="px-4 py-3 font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" type="button">
+          Laporan Sivitas &amp; DM (3)
+        </button>
+<button class="px-4 py-3 font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" type="button">
+          Verifikasi SKPI (5)
+        </button>
+</div>
+<!-- Secondary Search & Filter Row -->
+<div class="p-space-md flex flex-wrap items-center justify-between gap-space-md bg-surface-card">
+<div class="relative flex-1 min-w-[280px] max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full pl-9 pr-3 py-2 bg-surface-canvas rounded-lg text-on-surface placeholder:text-outline font-label-md text-label-md focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" placeholder="Cari berdasarkan ID #KM-... atau kata kunci" type="text"/>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<div class="flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-outline">tune</span>
+<span class="font-medium text-on-surface">Filter Risiko:</span>
+<select class="bg-transparent text-on-surface font-semibold focus:outline-none cursor-pointer">
+<option>Semua Risiko</option>
+<option selected="">Risiko Tinggi</option>
+<option>Perlu Review</option>
+</select>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-outline">swap_vert</span>
+<span class="font-medium text-on-surface">Urutan:</span>
+<select class="bg-transparent text-on-surface font-semibold focus:outline-none cursor-pointer">
+<option selected="">Waktu: Terlama Menunggu</option>
+<option>Waktu: Terbaru</option>
+<option>Skor Toksisitas Tertinggi</option>
+</select>
+</div>
+<button class="p-2 text-outline hover:text-on-surface rounded-lg hover:bg-surface-container-low transition-colors" title="Pilihan Tampilan" type="button">
+<span class="material-symbols-outlined text-[20px]">view_agenda</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Main Moderation Queue Cards List -->
+<div class="flex flex-col gap-space-lg">
+<!-- CARD 1: Flagged Comment from AI-2 Triage -->
+<article class="bg-surface-card rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
+<!-- Card 1 Header Strip -->
+<div class="p-space-md bg-surface-container-low/50 flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-code text-code font-bold bg-surface-card text-on-surface px-2.5 py-1 rounded shadow-sm">ID: #KM-2026-084</span>
+<span class="bg-error-container text-recruiting-coral font-label-sm text-label-sm font-bold uppercase tracking-wider px-2.5 py-1 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">smart_toy</span>
+              Dilaporkan Sistem AI-2
+            </span>
+<span class="text-outline text-body-sm font-code flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+              35 menit lalu
+            </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-medium">
+              Pelaku: <strong class="text-on-surface font-semibold">Mahasiswa TI (NIM 2106728*** - Angkatan 2023)</strong>
+</span>
+</div>
+</div>
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Parent Post Context Box -->
+<div class="bg-surface-canvas p-3 rounded-lg shadow-inner flex flex-col gap-1">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-outline">subdirectory_arrow_right</span>
+<span>Konteks Utas Asli oleh <strong class="text-on-surface">Moh. Rifqi Ardiansyah</strong>:</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface italic pl-5">
+              “Dicari 1 UI/UX Designer &amp; 1 Mobile Flutter Dev untuk Lomba Gemastik 2026! Tim telah memiliki prototype awal dan bimbingan dosen lab RPL.”
+            </p>
+</div>
+<!-- Flagged Content Display -->
+<div class="bg-error-container/20 p-space-md rounded-lg flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-bold text-recruiting-coral flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">flag</span>
+                Teks Komentar Terindikasi Melanggar Etik
+              </span>
+<span class="font-code text-code text-on-surface-variant bg-surface-card px-2 py-0.5 rounded shadow-sm">Timestamp: Hari Ini, 14:12 WIB</span>
+</div>
+<p class="font-body-lg text-body-lg font-semibold text-on-surface pl-2">
+              “Proyek ginian mah sampah ga guna, leadernya cuma mau pansos doang ga bakal tembus kurasi juri anj**g.”
+            </p>
+</div>
+<!-- AI Diagnostic Box -->
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1.5">
+<div class="flex flex-wrap items-center gap-2">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md font-bold px-2.5 py-0.5 rounded inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">report_problem</span>
+                  Perlu Review • 87% Confidence
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Terdeteksi indikasi bahasa kasar / personal attack dengan variasi leetspeak kata makian.
+                </span>
+</div>
+<div class="flex flex-wrap items-center gap-2 mt-1">
+<span class="bg-surface-card px-2.5 py-1 rounded text-outline font-code text-code shadow-sm">Skor Toksisitas: 0.87</span>
+<span class="bg-surface-card px-2.5 py-1 rounded text-outline font-code text-code shadow-sm">Kategori: Pelecehan Verbal</span>
+<span class="bg-surface-card px-2.5 py-1 rounded text-outline font-code text-code shadow-sm">Konteks: Bukan Diskusi Teknis</span>
+</div>
+</div>
+<!-- Mini Sparkline inline visual -->
+<div class="flex items-center gap-3 shrink-0 bg-surface-card px-3 py-2 rounded-lg shadow-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Toxicity Delta</span>
+<span class="font-code text-code font-bold text-recruiting-coral">+0.42 deviasi</span>
+</div>
+<svg class="text-recruiting-coral" fill="none" height="24" stroke="currentColor" viewbox="0 0 64 24" width="64">
+<path d="M2 20 L18 18 L32 10 L48 14 L62 4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- Card 1 Action Bar -->
+<div class="p-space-md bg-surface-canvas flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2">
+<button class="font-label-sm text-label-sm text-outline hover:text-on-surface inline-flex items-center gap-1 px-2.5 py-1.5 rounded hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">history</span>
+<span>Riwayat Akun (0 Teguran)</span>
+</button>
+<button class="font-label-sm text-label-sm text-outline hover:text-on-surface inline-flex items-center gap-1 px-2.5 py-1.5 rounded hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Buka Utas Penuh</span>
+</button>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="bg-surface-card hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md px-4 py-2 rounded-lg transition-colors shadow-sm" type="button">
+              Minta Revisi
+            </button>
+<button class="bg-error hover:bg-on-error-container text-on-error font-label-md text-label-md px-4 py-2 rounded-lg inline-flex items-center gap-1.5 transition-colors shadow-sm active:scale-[0.98]" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_forever</span>
+<span>Takedown Komentar</span>
+</button>
+<button class="bg-secondary hover:bg-on-secondary-container text-on-secondary font-label-md text-label-md px-4 py-2 rounded-lg inline-flex items-center gap-1.5 transition-colors shadow-sm active:scale-[0.98]" type="button">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span>Setujui Komentar</span>
+</button>
+</div>
+</div>
+</article>
+<!-- CARD 2: Reported Direct Message Audit Card (Privacy Preserving) -->
+<article class="bg-surface-card rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
+<!-- Privacy & Legal Notice Banner -->
+<div class="bg-surface-container-high/60 p-space-md flex items-start gap-3">
+<div class="w-8 h-8 rounded bg-surface-card text-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">shield</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-bold text-on-surface">Audit Laporan DM — Enkripsi Sandbox &amp; Privasi Terjaga</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Sesuai UU Perlindungan Data Pribadi (UU PDP No. 27/2022) &amp; Pedoman Etik Kampus, staf moderator hanya dapat melihat cuplikan 1 pesan kontekstual sebelumnya dan pesan yang dilaporkan. Akses riwayat inbox penuh diblokir otomatis oleh protokol kriptografi prodi.
+            </p>
+</div>
+</div>
+<!-- Case Metadata Strip -->
+<div class="px-space-lg py-space-sm bg-surface-card flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex flex-wrap items-center gap-2">
+<span class="bg-error-container text-error font-label-sm text-label-sm font-bold px-2.5 py-1 rounded inline-flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+              Kategori: Spam / Pemerasan &amp; Intimidasi
+            </span>
+<span class="font-code text-code font-bold bg-surface-container-low text-on-surface px-2.5 py-1 rounded">Kasus ID: #DM-7719</span>
+<span class="text-tertiary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+              Status: Menunggu Putusan Staf
+            </span>
+</div>
+<span class="font-code text-code text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+            Dilaporkan 1 jam lalu
+          </span>
+</div>
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Actor Identity Bar -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md p-space-md bg-surface-canvas rounded-lg">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-match-emerald/10 text-match-emerald flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Pelapor (Identitas Dilindungi)</span>
+<span class="font-label-md text-label-md font-bold text-on-surface truncate">Mahasiswa Sistem Informasi '23</span>
+<span class="font-code text-[11px] text-match-emerald font-semibold">ID Kripto: #PEL-882 • Terverifikasi SSO Kampus</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-error-container text-error flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">person_alert</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Akun Terlapor</span>
+<span class="font-label-md text-label-md font-bold text-error truncate">Mahasiswa TI (NIM: 2206819*** • Sdr. F*** H***)</span>
+<span class="font-code text-[11px] text-on-surface-variant font-medium">Status: Aktif Semester 6 • Belum Ada Sanksi</span>
+</div>
+</div>
+</div>
+<!-- Threaded Chat Snippet Sandbox -->
+<div class="flex flex-col gap-2.5">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Cuplikan Bukti Interaksi Chat Sandbox:</span>
+<!-- Context message (-1) -->
+<div class="flex flex-col gap-1 max-w-xl self-start">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Pelapor (#PEL-882)</span>
+<span class="font-code text-[10px] text-outline">Kemarin, 21:14 WIB</span>
+</div>
+<div class="bg-surface-container-low p-3 rounded-xl rounded-tl-none text-body-md text-on-surface shadow-sm">
+                Halo kak, saya mau tanya soal tim riset IoT yang kemarin diposting di CampusFolio... apakah masih buka slot untuk posisi UI designer?
+              </div>
+</div>
+<!-- Reported message -->
+<div class="flex flex-col gap-1 max-w-xl self-end items-end mt-1">
+<div class="flex items-center gap-2">
+<span class="font-code text-[10px] text-recruiting-coral font-bold">[PESAN DILAPORKAN]</span>
+<span class="font-label-sm text-label-sm text-error font-semibold">Akun Terlapor</span>
+<span class="font-code text-[10px] text-outline">Kemarin, 21:28 WIB</span>
+</div>
+<div class="bg-error-container/30 p-3.5 rounded-xl rounded-tr-none text-body-md text-on-surface font-semibold shadow-sm">
+                “Kalo mau join bayar uang komitmen dulu 500rb transfer ke rekening pribadi saya malam ini atau nama kamu saya blacklist dari semua proyek lab prodi.”
+              </div>
+</div>
+</div>
+<!-- Reporter Reason & Impact Note -->
+<div class="p-3 bg-surface-container-low/60 rounded-lg flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-outline mt-0.5">announcement</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Keterangan Pelapor:</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                “Pemerasan biaya masuk tim lomba dan ancaman intimidasi pencatutan nama lab prodi. Saya merasa terancam secara akademik.”
+              </p>
+</div>
+</div>
+</div>
+<!-- Card 2 Action Bar for Kaprodi/Staff -->
+<div class="p-space-md bg-surface-canvas flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2">
+<button class="bg-tertiary-fixed hover:bg-tertiary-fixed-dim text-on-tertiary-fixed font-label-md text-label-md px-3.5 py-2 rounded-lg font-bold inline-flex items-center gap-1.5 transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">gavel</span>
+<span>Panggil Sidang Komite Etik</span>
+</button>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="bg-surface-card hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md px-3.5 py-2 rounded-lg transition-colors shadow-sm" type="button">
+              Abaikan Laporan
+            </button>
+<button class="bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded-lg inline-flex items-center gap-1.5 transition-colors shadow-sm active:scale-[0.98]" type="button">
+<span class="material-symbols-outlined text-[18px]">notifications_active</span>
+<span>Beri Peringatan Resmi</span>
+</button>
+<button class="bg-error hover:bg-on-error-container text-on-error font-label-md text-label-md px-4 py-2 rounded-lg inline-flex items-center gap-1.5 transition-colors shadow-sm active:scale-[0.98]" type="button">
+<span class="material-symbols-outlined text-[18px]">block</span>
+<span>Takedown Pesan Terlapor</span>
+</button>
+</div>
+</div>
+</article>
+</div>
+<!-- Audit Footer / Compliance Status -->
+<div class="mt-space-sm p-space-md rounded-xl bg-surface-card shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">security</span>
+<span>Semua tindakan staf terekam permanen dalam <strong>Ledger Audit Tata Kelola Prodi TI v2</strong> dan tidak dapat diubah (immutable).</span>
+</div>
+<div class="flex items-center gap-4 text-outline font-code text-code">
+<span>Hash Sidang Terakhir: #0x82f9...b7a</span>
+<span>Server Node: JKT-ACAD-01</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for refresh queue
+  document.getElementById('refreshQueueBtn')?.addEventListener('click', function() {
+    const icon = document.getElementById('refreshIcon');
+    if (icon) {
+      icon.classList.add('rotate-180');
+      setTimeout(() => {
+        icon.classList.remove('rotate-180');
+      }, 700);
+    }
+  });
+</script></main></div></body></html>

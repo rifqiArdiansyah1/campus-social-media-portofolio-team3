@@ -187,6 +187,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/{id}/skpi-transcript-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pratinjau Transkrip SKPI Resmi Khusus Item Terverifikasi (Stub v2.0)
+         * @description Mengambil pratinjau transkrip SKPI resmi & status kelayakan unduh PDF (Pemilik, Kaprodi se-prodi, Admin).
+         */
+        get: operations["get_skpi_transcript_preview_api_v1_users__id__skpi_transcript_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}/skpi-transcript.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unduh Berkas PDF Transkrip SKPI Resmi (Stub v2.0)
+         * @description Menghasilkan dan mengunduh PDF Transkrip SKPI resmi dengan kode verifikasi & Cache-Control: no-store.
+         */
+        get: operations["download_skpi_transcript_pdf_api_v1_users__id__skpi_transcript_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/skills": {
         parameters: {
             query?: never;
@@ -326,6 +366,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/posts/{id}/like": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Berikan Apresiasi Like pada Postingan secara Idempoten (Stub v2.0)
+         * @description Menambahkan apresiasi like pada postingan yang tayang (idempoten; Mahasiswa, Kaprodi, Admin).
+         */
+        put: operations["like_post_api_v1_posts__id__like_put"];
+        post?: never;
+        /**
+         * Batalkan Apresiasi Like pada Postingan secara Idempoten (Stub v2.0)
+         * @description Menghapus apresiasi like pengguna aktif pada postingan secara idempoten.
+         */
+        delete: operations["unlike_post_api_v1_posts__id__like_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts/{id}/likes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daftar Sivitas yang Memberi Like pada Postingan (Stub v2.0)
+         * @description Mengambil daftar pemberi like pada postingan (terfilter exclude_hidden).
+         */
+        get: operations["list_post_likes_api_v1_posts__id__likes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daftar Komentar & Preview Balasan pada Postingan (Stub v2.0)
+         * @description Mengambil utas komentar tingkat-0 beserta maksimal 3 pratinjau balasan dan status tombstone anonim.
+         */
+        get: operations["list_post_comments_api_v1_posts__id__comments_get"];
+        put?: never;
+        /**
+         * Tambahkan Komentar atau Balasan pada Postingan + Pra-skrining AI-2 (Stub v2.0)
+         * @description Membuat komentar/balasan tingkat-1 dengan klasifikasi moderasi AI-2 dan badge peran resmi.
+         */
+        post: operations["create_post_comment_api_v1_posts__id__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/comments/{comment_id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ambil Daftar Balasan Komentar Tingkat-1 (Stub v2.0)
+         * @description Daftar balasan komentar untuk satu komentar induk (maksimal kedalaman 1 tingkat).
+         */
+        get: operations["get_comment_replies_api_v1_comments__comment_id__replies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Hapus Komentar Mandiri dengan Tombstone (Stub v2.0)
+         * @description Soft-delete komentar milik sendiri dengan menjaga keterbacaan balasan (tombstone).
+         */
+        delete: operations["delete_comment_api_v1_comments__comment_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Komentar Sendiri (Stub v2.0)
+         * @description Memperbarui isi komentar oleh pemilik asli.
+         */
+        patch: operations["update_comment_api_v1_comments__comment_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/comments/{comment_id}/takedown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Takedown Komentar oleh Kaprodi/Admin (Stub v2.0)
+         * @description Menonaktifkan komentar melanggar (soft-delete staf) dengan yurisdiksi prodi & log audit.
+         */
+        post: operations["takedown_comment_api_v1_comments__comment_id__takedown_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/friendships": {
         parameters: {
             query?: never;
@@ -409,6 +581,174 @@ export interface paths {
         post?: never;
         /** Buka Blokir Pengguna (US-14) */
         delete: operations["unblock_user_api_v1_blocks__blocked_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daftar Percakapan DM Hybrid (Keyset Cursor Stub v2.0)
+         * @description Mengambil inbox DM mahasiswa dengan paginasi keyset dan unread count agregat.
+         */
+        get: operations["list_conversations_api_v1_conversations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/direct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mulai DM atau Kirim 1 Pesan Permintaan Kolaborasi (Stub v2.0)
+         * @description Membuka percakapan DM Hybrid (langsung aktif bila berteman; 1 pesan pembuka bila non-teman).
+         */
+        post: operations["start_direct_conversation_api_v1_conversations_direct_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ambil Riwayat Pesan Percakapan (Stub v2.0)
+         * @description Mengambil riwayat pesan dalam percakapan dengan masking status silent-decline dan blokir netral.
+         */
+        get: operations["list_conversation_messages_api_v1_conversations__conversation_id__messages_get"];
+        put?: never;
+        /**
+         * Kirim Pesan Idempoten ke Percakapan Aktif (Stub v2.0)
+         * @description Mengirim pesan baru pada percakapan aktif (dilindungi client_message_id dan validasi lampiran).
+         */
+        post: operations["send_conversation_message_api_v1_conversations__conversation_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tandai Pesan Terbaca sampai ID Tertentu (Stub v2.0)
+         * @description Memperbarui pointer last_read_message_id secara monotonik naik.
+         */
+        post: operations["mark_conversation_read_api_v1_conversations__conversation_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Terima Permintaan Pesan Kolaborasi (Stub v2.0)
+         * @description Penerima menyetujui permintaan DM non-teman sehingga status naik menjadi 'aktif'.
+         */
+        post: operations["accept_conversation_request_api_v1_conversations__conversation_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tolak Permintaan Pesan secara Senyap + Cooldown 24 Jam (Stub v2.0)
+         * @description Menolak permintaan DM secara senyap (mengaktifkan cooldown 24 jam sebelum pengirim mencoba ulang).
+         */
+        post: operations["decline_conversation_request_api_v1_conversations__conversation_id__decline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daftar Profil Tersimpan Privat (Stub v2.0)
+         * @description Mengambil daftar bookmark profil privat milik pengguna aktif (terfilter exclude_hidden).
+         */
+        get: operations["list_bookmarks_api_v1_bookmarks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookmarks/{target_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Simpan / Perbarui Bookmark Profil Privat Idempoten (Stub v2.0)
+         * @description Menyimpan atau memperbarui catatan bookmark profil secara privat (tanpa notifikasi).
+         */
+        put: operations["upsert_bookmark_api_v1_bookmarks__target_id__put"];
+        post?: never;
+        /**
+         * Hapus Bookmark Profil Privat Idempoten (Stub v2.0)
+         * @description Menghapus bookmark profil secara idempoten.
+         */
+        delete: operations["delete_bookmark_api_v1_bookmarks__target_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -621,6 +961,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/skpi-transcripts/verify/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verifikasi Kode Transkrip SKPI Resmi (Stub v2.0)
+         * @description Memverifikasi keaslian kode transkrip SKPI dari tabel skpi_transcripts.
+         */
+        get: operations["verify_skpi_transcript_code_api_v1_skpi_transcripts_verify__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/recommendations/match": {
         parameters: {
             query?: never;
@@ -760,6 +1120,46 @@ export interface paths {
         get: operations["get_moderation_summary_api_v1_moderation_summary_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/comments/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Antrean Komentar AI Triage & Dilaporkan (Kaprodi Se-Prodi & Admin Stub v2.0)
+         * @description Mengambil antrean komentar berisiko berdasarkan yurisdiksi prodi penulis komentar (+ read-only lintas prodi).
+         */
+        get: operations["get_comment_moderation_queue_api_v1_moderation_comments_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/comments/{comment_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keputusan Moderasi Komentar oleh Kaprodi/Admin (Stub v2.0)
+         * @description Menerapkan keputusan moderasi manusia (setujui/tolak/minta_revisi/hapus_konten) pada komentar.
+         */
+        post: operations["submit_comment_moderation_decision_api_v1_moderation_comments__comment_id__decision_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1063,6 +1463,11 @@ export interface components {
             pending_reports: number;
             /** Pending Posts */
             pending_posts: number;
+            /**
+             * Pending Comments
+             * @default 0
+             */
+            pending_comments: number;
             /** Total Takedown */
             total_takedown: number;
         };
@@ -1115,10 +1520,574 @@ export interface components {
              */
             file: string;
         };
+        /** BookmarkItemResponse */
+        BookmarkItemResponse: {
+            /** Target User Id */
+            target_user_id: number;
+            /** Nama */
+            nama: string;
+            /** Jurusan */
+            jurusan?: string | null;
+            /** Angkatan */
+            angkatan?: number | null;
+            /** Bio */
+            bio?: string | null;
+            /** Skills */
+            skills?: components["schemas"]["BookmarkSkillBrief"][];
+            /**
+             * Friendship Status
+             * @default none
+             * @enum {string}
+             */
+            friendship_status: "none" | "pending_sent" | "pending_received" | "friends" | "unavailable";
+            /** Catatan */
+            catatan?: string | null;
+            /**
+             * Can Message
+             * @default false
+             */
+            can_message: boolean;
+            /**
+             * Message Mode
+             * @default forbidden
+             * @enum {string}
+             */
+            message_mode: "direct" | "request" | "request_waiting" | "request_incoming" | "unavailable" | "forbidden";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** BookmarkListResponse */
+        BookmarkListResponse: {
+            /** Items */
+            items?: components["schemas"]["BookmarkItemResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Limit */
+            limit: number;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+        };
+        /** BookmarkSkillBrief */
+        BookmarkSkillBrief: {
+            /** Skill Id */
+            skill_id: number;
+            /** Nama */
+            nama: string;
+            /**
+             * Tipe
+             * @default skill
+             */
+            tipe: string;
+        };
+        /** BookmarkStatusResponse */
+        BookmarkStatusResponse: {
+            /** Target User Id */
+            target_user_id: number;
+            /** Is Bookmarked */
+            is_bookmarked: boolean;
+            /** Catatan */
+            catatan?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** BookmarkUpsertRequest */
+        BookmarkUpsertRequest: {
+            /**
+             * Catatan
+             * @description Catatan pribadi pencari tim (opsional, maksimal 160 karakter)
+             */
+            catatan?: string | null;
+        };
+        /** CommentAuthorResponse */
+        CommentAuthorResponse: {
+            /** User Id */
+            user_id: number;
+            /** Nama */
+            nama: string;
+            /** Jurusan */
+            jurusan?: string | null;
+            /** Angkatan */
+            angkatan?: number | null;
+            /** Role */
+            role: string;
+            /**
+             * Role Badge
+             * @description Badge konteks resmi, mis. "Kaprodi Teknik Informatika", "Admin", atau "Pembuat Postingan"
+             */
+            role_badge?: string | null;
+        };
+        /** CommentCreateRequest */
+        CommentCreateRequest: {
+            /**
+             * Isi
+             * @description Teks komentar atau balasan (1-1000 karakter)
+             */
+            isi: string;
+            /**
+             * Parent Comment Id
+             * @description ID komentar tingkat-0 yang dibalas (maksimal kedalaman 1 tingkat)
+             */
+            parent_comment_id?: number | null;
+        };
+        /** CommentDecisionRequest */
+        CommentDecisionRequest: {
+            /**
+             * Keputusan
+             * @description Keputusan staf atas komentar
+             * @enum {string}
+             */
+            keputusan: "setujui" | "tolak" | "minta_revisi" | "hapus_konten";
+            /**
+             * Catatan
+             * @description Catatan pertimbangan (wajib minimal 5 karakter selain setujui)
+             */
+            catatan?: string | null;
+        };
+        /** CommentDecisionResponse */
+        CommentDecisionResponse: {
+            /** Message */
+            message: string;
+            /** Comment Id */
+            comment_id: number;
+            /** Post Id */
+            post_id: number;
+            /** Status */
+            status: string;
+        };
+        /** CommentDetailResponse */
+        CommentDetailResponse: {
+            /** Comment Id */
+            comment_id: number;
+            /** Post Id */
+            post_id: number;
+            /** Parent Comment Id */
+            parent_comment_id?: number | null;
+            /**
+             * User Id
+             * @description Anonim (None) saat komentar berstatus tombstone untuk pemirsa non-staf
+             */
+            user_id?: number | null;
+            author?: components["schemas"]["CommentAuthorResponse"] | null;
+            /** Isi */
+            isi: string;
+            /**
+             * Status
+             * @description Dimask menjadi 'tayang' bagi publik saat direview; None pada tombstone publik
+             */
+            status?: ("tayang" | "menunggu_review" | "direview" | "ditolak" | "revisi" | "dihapus") | null;
+            /**
+             * Is Deleted
+             * @default false
+             */
+            is_deleted: boolean;
+            /** Deleted By Role */
+            deleted_by_role?: ("owner" | "moderator" | "admin") | null;
+            /**
+             * Deleted Reason Label
+             * @description Label netral penghapusan, mis. "Komentar ini telah dihapus oleh moderator"
+             */
+            deleted_reason_label?: string | null;
+            /**
+             * Moderation Note
+             * @description Hanya tampil bagi pemilik komentar & staf pada komentar non-tombstone
+             */
+            moderation_note?: string | null;
+            /** Edited At */
+            edited_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Is Owner
+             * @default false
+             */
+            is_owner: boolean;
+            /**
+             * Can Reply
+             * @default false
+             */
+            can_reply: boolean;
+            /**
+             * Can Edit
+             * @default false
+             */
+            can_edit: boolean;
+            /**
+             * Can Delete
+             * @default false
+             */
+            can_delete: boolean;
+            /**
+             * Can Report
+             * @default false
+             */
+            can_report: boolean;
+            /**
+             * Can Takedown
+             * @default false
+             */
+            can_takedown: boolean;
+            /**
+             * Reported By Me
+             * @default false
+             */
+            reported_by_me: boolean;
+            /**
+             * Replies Count
+             * @default 0
+             */
+            replies_count: number;
+            /** Replies */
+            replies?: components["schemas"]["CommentDetailResponse"][];
+        };
+        /** CommentModerationQueueItemResponse */
+        CommentModerationQueueItemResponse: {
+            /** Comment Id */
+            comment_id: number;
+            /** Post Id */
+            post_id: number;
+            /** Parent Comment Id */
+            parent_comment_id?: number | null;
+            /** User Id */
+            user_id: number;
+            /** Author Name */
+            author_name: string;
+            /** Author Jurusan */
+            author_jurusan?: string | null;
+            /**
+             * Post Excerpt
+             * @description Kutipan singkat postingan induk
+             */
+            post_excerpt?: string | null;
+            /**
+             * Parent Comment Excerpt
+             * @description Kutipan komentar induk jika komentar merupakan balasan
+             */
+            parent_comment_excerpt?: string | null;
+            /** Isi */
+            isi: string;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Label Ai */
+            label_ai?: string | null;
+            /** Kategori Ai */
+            kategori_ai?: string | null;
+            /** Confidence */
+            confidence?: number | null;
+            /** Penjelasan Ai */
+            penjelasan_ai?: string | null;
+            /**
+             * Jumlah Laporan Aktif
+             * @default 0
+             */
+            jumlah_laporan_aktif: number;
+            /** Kategori Laporan */
+            kategori_laporan?: string[];
+            /**
+             * Can Decide
+             * @description False jika Kaprodi pemilik postingan meninjau komentar lintas prodi secara read-only
+             * @default true
+             */
+            can_decide: boolean;
+            /**
+             * Forwarded To Department
+             * @description Nama program studi yang berwenang bila moderasi lintas prodi
+             */
+            forwarded_to_department?: string | null;
+        };
+        /** CommentRepliesResponse */
+        CommentRepliesResponse: {
+            /** Comment Id */
+            comment_id: number;
+            /** Post Id */
+            post_id: number;
+            /** Items */
+            items?: components["schemas"]["CommentDetailResponse"][];
+            /** Total */
+            total: number;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+            /**
+             * Next Cursor
+             * @description Opaque base64 keyset cursor
+             */
+            next_cursor?: string | null;
+        };
+        /** CommentTakedownRequest */
+        CommentTakedownRequest: {
+            /**
+             * Alasan Hapus
+             * @description Alasan penegakan takedown komentar oleh staf (min 5 karakter)
+             */
+            alasan_hapus: string;
+        };
+        /** CommentTakedownResponse */
+        CommentTakedownResponse: {
+            /** Message */
+            message: string;
+            /** Comment Id */
+            comment_id: number;
+            /** Post Id */
+            post_id: number;
+            /** Status */
+            status: string;
+        };
+        /** CommentThreadResponse */
+        CommentThreadResponse: {
+            /** Post Id */
+            post_id: number;
+            /** Items */
+            items?: components["schemas"]["CommentDetailResponse"][];
+            /** Total */
+            total: number;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+            /**
+             * Next Cursor
+             * @description Opaque base64 keyset cursor
+             */
+            next_cursor?: string | null;
+        };
+        /** CommentUpdateRequest */
+        CommentUpdateRequest: {
+            /**
+             * Isi
+             * @description Teks komentar yang diperbarui (1-1000 karakter)
+             */
+            isi: string;
+        };
+        /** ConversationActionResponse */
+        ConversationActionResponse: {
+            /** Conversation Id */
+            conversation_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "aktif" | "permintaan";
+            /** Message */
+            message: string;
+        };
+        /** ConversationContextBrief */
+        ConversationContextBrief: {
+            /**
+             * Context Type
+             * @enum {string}
+             */
+            context_type: "post" | "portfolio";
+            /** Context Ref Id */
+            context_ref_id: number;
+            /** Title */
+            title: string;
+            /**
+             * Is Unavailable
+             * @description True apabila postingan atau portofolio rujukan telah dihapus/ditakedown
+             * @default false
+             */
+            is_unavailable: boolean;
+        };
+        /** ConversationDirectStartResponse */
+        ConversationDirectStartResponse: {
+            conversation: components["schemas"]["ConversationSummaryResponse"];
+            message: components["schemas"]["MessageDetailResponse"];
+        };
+        /** ConversationListResponse */
+        ConversationListResponse: {
+            /** Items */
+            items?: components["schemas"]["ConversationSummaryResponse"][];
+            /**
+             * Total Unread
+             * @default 0
+             */
+            total_unread: number;
+            /**
+             * Pending Requests Count
+             * @default 0
+             */
+            pending_requests_count: number;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+            /**
+             * Next Cursor
+             * @description Opaque base64 keyset cursor
+             */
+            next_cursor?: string | null;
+        };
+        /** ConversationMarkReadRequest */
+        ConversationMarkReadRequest: {
+            /** Last Read Message Id */
+            last_read_message_id: number;
+        };
+        /** ConversationMarkReadResponse */
+        ConversationMarkReadResponse: {
+            /** Conversation Id */
+            conversation_id: number;
+            /** Last Read Message Id */
+            last_read_message_id: number;
+            /** Unread Count */
+            unread_count: number;
+        };
+        /** ConversationMessagesResponse */
+        ConversationMessagesResponse: {
+            conversation: components["schemas"]["ConversationSummaryResponse"];
+            /** Items */
+            items?: components["schemas"]["MessageDetailResponse"][];
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+            /**
+             * Next Cursor
+             * @description Opaque base64 keyset cursor
+             */
+            next_cursor?: string | null;
+        };
+        /** ConversationParticipantBrief */
+        ConversationParticipantBrief: {
+            /** User Id */
+            user_id: number;
+            /** Nama */
+            nama: string;
+            /** Jurusan */
+            jurusan?: string | null;
+            /** Angkatan */
+            angkatan?: number | null;
+            /**
+             * Role
+             * @default mahasiswa
+             */
+            role: string;
+            /**
+             * Friendship Status
+             * @default none
+             * @enum {string}
+             */
+            friendship_status: "none" | "pending_sent" | "pending_received" | "friends" | "unavailable";
+        };
+        /** ConversationSummaryResponse */
+        ConversationSummaryResponse: {
+            /** Conversation Id */
+            conversation_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "aktif" | "permintaan";
+            /** Is Initiator */
+            is_initiator: boolean;
+            participant: components["schemas"]["ConversationParticipantBrief"];
+            context?: components["schemas"]["ConversationContextBrief"] | null;
+            /** Last Message Id */
+            last_message_id?: number | null;
+            /** Last Message Snippet */
+            last_message_snippet?: string | null;
+            /** Last Message At */
+            last_message_at?: string | null;
+            /**
+             * Unread Count
+             * @default 0
+             */
+            unread_count: number;
+            /** Partner Last Read Message Id */
+            partner_last_read_message_id?: number | null;
+            /**
+             * Is Read Only
+             * @default false
+             */
+            is_read_only: boolean;
+            /** Read Only Message */
+            read_only_message?: string | null;
+            /**
+             * Can Send
+             * @default false
+             */
+            can_send: boolean;
+            /**
+             * Can Accept Request
+             * @default false
+             */
+            can_accept_request: boolean;
+            /**
+             * Can Decline Request
+             * @default false
+             */
+            can_decline_request: boolean;
+            /**
+             * Can Block
+             * @default false
+             */
+            can_block: boolean;
+            /**
+             * Can Report Conversation
+             * @default false
+             */
+            can_report_conversation: boolean;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** DashboardSummaryResponse */
         DashboardSummaryResponse: {
             /** Summary */
             summary: components["schemas"]["StudentDashboardSummary"] | components["schemas"]["ModeratorDashboardSummary"] | components["schemas"]["AdminDashboardSummary"];
+        };
+        /** DirectMessageStartRequest */
+        DirectMessageStartRequest: {
+            /**
+             * Recipient Id
+             * @description ID mahasiswa tujuan
+             */
+            recipient_id: number;
+            /**
+             * Isi
+             * @description Isi pesan pembuka (1-2000 karakter)
+             */
+            isi: string;
+            /**
+             * Client Message Id
+             * @description Kunci idempotensi klien (UUID/ULID)
+             */
+            client_message_id: string;
+            /** Context Type */
+            context_type?: ("post" | "portfolio") | null;
+            /** Context Ref Id */
+            context_ref_id?: number | null;
+            /** Attachment Type */
+            attachment_type?: ("post" | "portfolio") | null;
+            /** Attachment Id */
+            attachment_id?: number | null;
         };
         /** FriendListResponse */
         FriendListResponse: {
@@ -1235,6 +2204,83 @@ export interface components {
              */
             password: string;
         };
+        /** MessageAttachmentBrief */
+        MessageAttachmentBrief: {
+            /**
+             * Attachment Type
+             * @enum {string}
+             */
+            attachment_type: "post" | "portfolio";
+            /** Attachment Id */
+            attachment_id: number;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle?: string | null;
+            /**
+             * Is Unavailable
+             * @default false
+             */
+            is_unavailable: boolean;
+        };
+        /** MessageCreateRequest */
+        MessageCreateRequest: {
+            /**
+             * Isi
+             * @description Isi pesan (1-2000 karakter)
+             */
+            isi: string;
+            /**
+             * Client Message Id
+             * @description Kunci idempotensi klien (UUID/ULID)
+             */
+            client_message_id: string;
+            /** Attachment Type */
+            attachment_type?: ("post" | "portfolio") | null;
+            /** Attachment Id */
+            attachment_id?: number | null;
+        };
+        /** MessageDetailResponse */
+        MessageDetailResponse: {
+            /** Message Id */
+            message_id: number;
+            /** Conversation Id */
+            conversation_id: number;
+            /** Sender Id */
+            sender_id: number;
+            /** Client Message Id */
+            client_message_id: string;
+            /** Isi */
+            isi: string;
+            attachment?: components["schemas"]["MessageAttachmentBrief"] | null;
+            /**
+             * Is Deleted
+             * @default false
+             */
+            is_deleted: boolean;
+            /** Deleted Reason Label */
+            deleted_reason_label?: string | null;
+            /**
+             * Is Mine
+             * @default false
+             */
+            is_mine: boolean;
+            /**
+             * Can Report
+             * @default false
+             */
+            can_report: boolean;
+            /**
+             * Reported By Me
+             * @default false
+             */
+            reported_by_me: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** ModerationDecisionRequest */
         ModerationDecisionRequest: {
             /**
@@ -1326,6 +2372,11 @@ export interface components {
         ModerationSummaryResponse: {
             /** Post Menunggu */
             post_menunggu: number;
+            /**
+             * Comment Menunggu
+             * @default 0
+             */
+            comment_menunggu: number;
             /** Laporan Baru */
             laporan_baru: number;
             /** Portofolio Menunggu */
@@ -1351,6 +2402,11 @@ export interface components {
             pending_reports: number;
             /** Pending Posts */
             pending_posts: number;
+            /**
+             * Pending Comments
+             * @default 0
+             */
+            pending_comments: number;
         };
         /** MyProfileResponse */
         MyProfileResponse: {
@@ -1796,6 +2852,36 @@ export interface components {
              * @default false
              */
             reported_by_me: boolean;
+            /**
+             * Likes Count
+             * @default 0
+             */
+            likes_count: number;
+            /**
+             * Comments Count
+             * @default 0
+             */
+            comments_count: number;
+            /**
+             * Is Liked
+             * @default false
+             */
+            is_liked: boolean;
+            /**
+             * Can Like
+             * @default false
+             */
+            can_like: boolean;
+            /**
+             * Can Comment
+             * @default false
+             */
+            can_comment: boolean;
+            /**
+             * Can Message Author
+             * @default false
+             */
+            can_message_author: boolean;
         };
         /** PostFeedResponse */
         PostFeedResponse: {
@@ -1808,6 +2894,57 @@ export interface components {
              * @description Opaque cursor string base4 untuk pagination keyset stabil
              */
             next_cursor?: string | null;
+        };
+        /** PostLikeStatusResponse */
+        PostLikeStatusResponse: {
+            /** Post Id */
+            post_id: number;
+            /**
+             * Likes Count
+             * @description Jumlah apresiasi terfilter visibilitas blokir
+             */
+            likes_count: number;
+            /**
+             * Is Liked
+             * @default false
+             */
+            is_liked: boolean;
+        };
+        /** PostLikerItemResponse */
+        PostLikerItemResponse: {
+            /** User Id */
+            user_id: number;
+            /** Nama */
+            nama: string;
+            /** Jurusan */
+            jurusan?: string | null;
+            /** Angkatan */
+            angkatan?: number | null;
+            /** Role */
+            role: string;
+            /**
+             * Liked At
+             * Format: date-time
+             */
+            liked_at: string;
+        };
+        /** PostLikerListResponse */
+        PostLikerListResponse: {
+            /** Post Id */
+            post_id: number;
+            /** Items */
+            items?: components["schemas"]["PostLikerItemResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Limit */
+            limit: number;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
         };
         /** PostRestoreRequest */
         PostRestoreRequest: {
@@ -1877,6 +3014,29 @@ export interface components {
         };
         /** PublicProfileResponse */
         PublicProfileResponse: {
+            /**
+             * Is Bookmarked
+             * @default false
+             */
+            is_bookmarked: boolean;
+            /** Bookmark Note */
+            bookmark_note?: string | null;
+            /**
+             * Can Bookmark
+             * @default false
+             */
+            can_bookmark: boolean;
+            /**
+             * Can Message
+             * @default false
+             */
+            can_message: boolean;
+            /**
+             * Message Mode
+             * @default forbidden
+             * @enum {string}
+             */
+            message_mode: "direct" | "request" | "request_waiting" | "request_incoming" | "unavailable" | "forbidden";
             /** User Id */
             user_id: number;
             /** Nama */
@@ -1971,6 +3131,29 @@ export interface components {
         };
         /** RecommendationItem */
         RecommendationItem: {
+            /**
+             * Is Bookmarked
+             * @default false
+             */
+            is_bookmarked: boolean;
+            /** Bookmark Note */
+            bookmark_note?: string | null;
+            /**
+             * Can Bookmark
+             * @default false
+             */
+            can_bookmark: boolean;
+            /**
+             * Can Message
+             * @default false
+             */
+            can_message: boolean;
+            /**
+             * Message Mode
+             * @default forbidden
+             * @enum {string}
+             */
+            message_mode: "direct" | "request" | "request_waiting" | "request_incoming" | "unavailable" | "forbidden";
             /** User Id */
             user_id: string;
             /**
@@ -2101,7 +3284,7 @@ export interface components {
              * Tindakan Diambil
              * @description Tindakan yang diambil
              */
-            tindakan_diambil?: ("postingan_dihapus" | "peringatan" | "laporan_ditolak" | "sedang_investigasi") | null;
+            tindakan_diambil?: ("postingan_dihapus" | "komentar_dihapus" | "pesan_dihapus" | "peringatan" | "laporan_ditolak" | "sedang_investigasi") | null;
             /**
              * Catatan Tinjauan
              * @description Catatan tindakan moderator/admin
@@ -2110,8 +3293,21 @@ export interface components {
         };
         /** ReportCreate */
         ReportCreate: {
-            /** Post Id */
-            post_id: number;
+            /**
+             * Post Id
+             * @description Field v1 untuk pelaporan postingan (kompatibel mundur)
+             */
+            post_id?: number | null;
+            /**
+             * Target Type
+             * @description Jenis target laporan v2: post, comment, atau message
+             */
+            target_type?: ("post" | "comment" | "message") | null;
+            /**
+             * Target Id
+             * @description ID target laporan sesuai target_type (wajib bersama target_type)
+             */
+            target_id?: number | null;
             /**
              * Alasan
              * @description Penjelasan detail pelanggaran (opsional kecuali kategori lainnya)
@@ -2129,14 +3325,28 @@ export interface components {
         ReportResponse: {
             /** Report Id */
             report_id: number;
+            /**
+             * Target Type
+             * @default post
+             * @enum {string}
+             */
+            target_type: "post" | "comment" | "message";
             /** Post Id */
-            post_id: number;
+            post_id?: number | null;
+            /** Comment Id */
+            comment_id?: number | null;
+            /** Message Id */
+            message_id?: number | null;
             /** Pelapor Id */
             pelapor_id: number;
             /** Pelapor Nama */
             pelapor_nama?: string | null;
+            /** Reported User Id */
+            reported_user_id?: number | null;
             /** Post Isi Snippet */
             post_isi_snippet?: string | null;
+            /** Content Snapshot */
+            content_snapshot?: string | null;
             /** Alasan */
             alasan: string;
             /** Kategori Laporan */
@@ -2150,6 +3360,13 @@ export interface components {
             /** Catatan Tinjauan */
             catatan_tinjauan?: string | null;
             /**
+             * Forwarded To Department
+             * @description Diisi bila laporan lintas prodi diteruskan ke Kaprodi terlapor atau Admin
+             */
+            forwarded_to_department?: string | null;
+            /** Forwarding Note */
+            forwarding_note?: string | null;
+            /**
              * Created At
              * Format: date-time
              */
@@ -2157,6 +3374,67 @@ export interface components {
             /** Resolved At */
             resolved_at?: string | null;
             post?: components["schemas"]["ReportedPostBrief"] | null;
+            reported_comment?: components["schemas"]["ReportedCommentBrief"] | null;
+            reported_message?: components["schemas"]["ReportedMessageBrief"] | null;
+        };
+        /** ReportedCommentBrief */
+        ReportedCommentBrief: {
+            /** Comment Id */
+            comment_id: number;
+            /** Post Id */
+            post_id: number;
+            /** Parent Comment Id */
+            parent_comment_id?: number | null;
+            /** Isi */
+            isi: string;
+            /** Status */
+            status?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            author?: components["schemas"]["ReportedPostAuthor"] | null;
+        };
+        /** ReportedMessageBrief */
+        ReportedMessageBrief: {
+            /** Message Id */
+            message_id: number;
+            /** Conversation Id */
+            conversation_id: number;
+            /** Isi */
+            isi: string;
+            /** Created At */
+            created_at?: string | null;
+            sender?: components["schemas"]["ReportedPostAuthor"] | null;
+            /**
+             * Context Messages
+             * @description Maksimal 3 pesan konteks (target + tetangga) dari snapshot saat laporan dibuat
+             */
+            context_messages?: components["schemas"]["ReportedMessageContextItem"][];
+            /**
+             * Privacy Notice
+             * @default Saat melapor pesan DM, hingga 2 pesan di sekitarnya ikut dilampirkan ke staf kampus sebagai bukti audit.
+             */
+            privacy_notice: string;
+        };
+        /** ReportedMessageContextItem */
+        ReportedMessageContextItem: {
+            /** Message Id */
+            message_id: number;
+            /** Sender Id */
+            sender_id: number;
+            /** Sender Nama */
+            sender_nama: string;
+            /** Isi */
+            isi: string;
+            /**
+             * Is Reported Target
+             * @default false
+             */
+            is_reported_target: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** ReportedPostAuthor */
         ReportedPostAuthor: {
@@ -2302,6 +3580,29 @@ export interface components {
             /** Tipe */
             tipe: string;
         };
+        /** SkpiCategoryBreakdown */
+        SkpiCategoryBreakdown: {
+            /**
+             * Skpi
+             * @default 0
+             */
+            skpi: number;
+            /**
+             * Sertifikat
+             * @default 0
+             */
+            sertifikat: number;
+            /**
+             * Artikel Ilmiah
+             * @default 0
+             */
+            artikel_ilmiah: number;
+            /**
+             * Proyek
+             * @default 0
+             */
+            proyek: number;
+        };
         /** SkpiSummaryResponse */
         SkpiSummaryResponse: {
             /** User Id */
@@ -2326,6 +3627,112 @@ export interface components {
              */
             items: components["schemas"]["PortfolioPublicResponse"][];
         };
+        /** SkpiTranscriptItemResponse */
+        SkpiTranscriptItemResponse: {
+            /** Portfolio Id */
+            portfolio_id: number;
+            /** Judul */
+            judul: string;
+            /**
+             * Kategori
+             * @enum {string}
+             */
+            kategori: "skpi" | "sertifikat" | "artikel_ilmiah" | "proyek";
+            /** Penerbit */
+            penerbit?: string | null;
+            /** Nomor Dokumen Masked */
+            nomor_dokumen_masked?: string | null;
+            /** Tanggal Terbit */
+            tanggal_terbit?: string | null;
+            /**
+             * Poin Skpi
+             * @default 0
+             */
+            poin_skpi: number;
+            /** Verified At */
+            verified_at?: string | null;
+            /** Verifier Nama */
+            verifier_nama?: string | null;
+        };
+        /** SkpiTranscriptPreviewResponse */
+        SkpiTranscriptPreviewResponse: {
+            student: components["schemas"]["SkpiTranscriptStudentInfo"];
+            /**
+             * Total Poin
+             * @default 0
+             */
+            total_poin: number;
+            /**
+             * Total Terverifikasi
+             * @default 0
+             */
+            total_terverifikasi: number;
+            jumlah_per_kategori?: components["schemas"]["SkpiCategoryBreakdown"];
+            poin_per_kategori?: components["schemas"]["SkpiCategoryBreakdown"];
+            /** Items */
+            items?: components["schemas"]["SkpiTranscriptItemResponse"][];
+            /**
+             * Can View Transcript
+             * @default false
+             */
+            can_view_transcript: boolean;
+            /**
+             * Can Download Pdf
+             * @default false
+             */
+            can_download_pdf: boolean;
+            /** Disabled Reason */
+            disabled_reason?: string | null;
+            /** Verification Code */
+            verification_code?: string | null;
+            /** Generated At */
+            generated_at?: string | null;
+        };
+        /** SkpiTranscriptStudentInfo */
+        SkpiTranscriptStudentInfo: {
+            /** User Id */
+            user_id: number;
+            /** Nama */
+            nama: string;
+            /** Nim */
+            nim?: string | null;
+            /** Jurusan */
+            jurusan?: string | null;
+            /** Angkatan */
+            angkatan?: number | null;
+        };
+        /** SkpiTranscriptVerifyResponse */
+        SkpiTranscriptVerifyResponse: {
+            /** Is Valid */
+            is_valid: boolean;
+            /** Verification Code */
+            verification_code: string;
+            /** Student Nama */
+            student_nama: string;
+            /** Student Nim */
+            student_nim?: string | null;
+            /** Student Jurusan */
+            student_jurusan?: string | null;
+            /** Student Angkatan */
+            student_angkatan?: number | null;
+            /**
+             * Total Poin
+             * @default 0
+             */
+            total_poin: number;
+            /**
+             * Total Terverifikasi
+             * @default 0
+             */
+            total_terverifikasi: number;
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** Issuer Role Label */
+            issuer_role_label?: string | null;
+        };
         /** StudentDashboardSummary */
         StudentDashboardSummary: {
             /**
@@ -2346,6 +3753,11 @@ export interface components {
             /** Unread Notifications Count */
             unread_notifications_count: number;
             /**
+             * Unread Messages Count
+             * @default 0
+             */
+            unread_messages_count: number;
+            /**
              * Recent Verified Portfolios
              * @default []
              */
@@ -2353,6 +3765,29 @@ export interface components {
         };
         /** StudentSearchResult */
         StudentSearchResult: {
+            /**
+             * Is Bookmarked
+             * @default false
+             */
+            is_bookmarked: boolean;
+            /** Bookmark Note */
+            bookmark_note?: string | null;
+            /**
+             * Can Bookmark
+             * @default false
+             */
+            can_bookmark: boolean;
+            /**
+             * Can Message
+             * @default false
+             */
+            can_message: boolean;
+            /**
+             * Message Mode
+             * @default forbidden
+             * @enum {string}
+             */
+            message_mode: "direct" | "request" | "request_waiting" | "request_incoming" | "unavailable" | "forbidden";
             /** User Id */
             user_id: number;
             /** Nama */
@@ -2598,6 +4033,129 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** WsAuthFrame */
+        WsAuthFrame: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "auth";
+            /** Token */
+            token: string;
+        };
+        /** WsPingFrame */
+        WsPingFrame: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "ping";
+        };
+        /** WsReadFrame */
+        WsReadFrame: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "read";
+            /** Conversation Id */
+            conversation_id: number;
+            /** Last Read Message Id */
+            last_read_message_id: number;
+        };
+        /** WsClientFrame */
+        WsClientFrame: components["schemas"]["WsAuthFrame"] | components["schemas"]["WsPingFrame"] | components["schemas"]["WsReadFrame"];
+        /** WsAuthOkEvent */
+        WsAuthOkEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "auth.ok";
+            /** User Id */
+            user_id: number;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
+        /** WsConversationReadEvent */
+        WsConversationReadEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "conversation.read";
+            /** Conversation Id */
+            conversation_id: number;
+            /** Reader Id */
+            reader_id: number;
+            /** Last Read Message Id */
+            last_read_message_id: number;
+        };
+        /** WsConversationUnavailableEvent */
+        WsConversationUnavailableEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "conversation.unavailable";
+            /** Conversation Id */
+            conversation_id: number;
+            /**
+             * Reason Message
+             * @default Percakapan ini tidak dapat dilanjutkan saat ini.
+             */
+            reason_message: string;
+        };
+        /** WsConversationUpdatedEvent */
+        WsConversationUpdatedEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "conversation.updated";
+            conversation: components["schemas"]["ConversationSummaryResponse"];
+        };
+        /** WsErrorEvent */
+        WsErrorEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "error";
+            /** Code */
+            code: string;
+            /** Detail */
+            detail: string;
+        };
+        /** WsMessageNewEvent */
+        WsMessageNewEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "message.new";
+            /** Conversation Id */
+            conversation_id: number;
+            message: components["schemas"]["MessageDetailResponse"];
+        };
+        /** WsPongEvent */
+        WsPongEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "pong";
+            /**
+             * Timestamp
+             * Format: date-time
+             */
+            timestamp: string;
+        };
+        /** WsServerFrame */
+        WsServerFrame: components["schemas"]["WsAuthOkEvent"] | components["schemas"]["WsPongEvent"] | components["schemas"]["WsMessageNewEvent"] | components["schemas"]["WsConversationUpdatedEvent"] | components["schemas"]["WsConversationReadEvent"] | components["schemas"]["WsConversationUnavailableEvent"] | components["schemas"]["WsErrorEvent"];
     };
     responses: never;
     parameters: never;
@@ -2879,6 +4437,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SkpiSummaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_skpi_transcript_preview_api_v1_users__id__skpi_transcript_preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkpiTranscriptPreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_skpi_transcript_pdf_api_v1_users__id__skpi_transcript_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Berkas PDF Transkrip Portofolio & SKPI Resmi (Cache-Control: no-store) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
             /** @description Validation Error */
@@ -3266,6 +4886,309 @@ export interface operations {
             };
         };
     };
+    like_post_api_v1_posts__id__like_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostLikeStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlike_post_api_v1_posts__id__like_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostLikeStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_post_likes_api_v1_posts__id__likes_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostLikerListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_post_comments_api_v1_posts__id__comments_get: {
+        parameters: {
+            query?: {
+                sort?: "terbaru" | "terlama";
+                /** @description Opaque cursor pagination */
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentThreadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_post_comment_api_v1_posts__id__comments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_comment_replies_api_v1_comments__comment_id__replies_get: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor pagination */
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentRepliesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_comment_api_v1_comments__comment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_comment_api_v1_comments__comment_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    takedown_comment_api_v1_comments__comment_id__takedown_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentTakedownRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentTakedownResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_friendship_requests_api_v1_friendships_get: {
         parameters: {
             query?: {
@@ -3520,6 +5443,340 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_conversations_api_v1_conversations_get: {
+        parameters: {
+            query?: {
+                filter?: "semua" | "belum_dibaca" | "permintaan";
+                /** @description Opaque cursor (last_message_at, conversation_id) */
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_direct_conversation_api_v1_conversations_direct_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DirectMessageStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDirectStartResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_conversation_messages_api_v1_conversations__conversation_id__messages_get: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor (created_at, message_id) */
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                conversation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationMessagesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_conversation_message_api_v1_conversations__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_conversation_read_api_v1_conversations__conversation_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationMarkReadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationMarkReadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_conversation_request_api_v1_conversations__conversation_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationActionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_conversation_request_api_v1_conversations__conversation_id__decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationActionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_bookmarks_api_v1_bookmarks_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Cari berdasarkan nama, jurusan, atau catatan */
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookmarkListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upsert_bookmark_api_v1_bookmarks__target_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookmarkUpsertRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookmarkStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_bookmark_api_v1_bookmarks__target_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookmarkStatusResponse"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -4020,6 +6277,37 @@ export interface operations {
             };
         };
     };
+    verify_skpi_transcript_code_api_v1_skpi_transcripts_verify__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkpiTranscriptVerifyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_collaborator_recommendations_api_v1_recommendations_match_post: {
         parameters: {
             query?: never;
@@ -4226,6 +6514,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModerationSummaryResponse"];
+                };
+            };
+        };
+    };
+    get_comment_moderation_queue_api_v1_moderation_comments_queue_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentModerationQueueItemResponse"][];
+                };
+            };
+        };
+    };
+    submit_comment_moderation_decision_api_v1_moderation_comments__comment_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentDecisionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

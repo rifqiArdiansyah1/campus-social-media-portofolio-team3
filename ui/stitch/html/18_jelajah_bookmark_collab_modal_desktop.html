@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"background":"#faf8ff","tertiary":"#553300","secondary":"#006a61","secondary-fixed-dim":"#6bd8cb","primary-fixed-dim":"#c3c0ff","on-error":"#ffffff","on-secondary":"#ffffff","surface-container-highest":"#dae2fd","surface-container":"#eaedff","on-surface":"#131b2e","surface-dim":"#d2d9f4","on-primary-container":"#c1beff","surface-container-high":"#e2e7ff","outline":"#777586","on-secondary-container":"#006f66","match-emerald":"#10B981","on-secondary-fixed-variant":"#005049","on-tertiary-container":"#ffb759","on-surface-variant":"#464554","inverse-surface":"#283044","surface-variant":"#dae2fd","secondary-container":"#86f2e4","primary-fixed":"#e3dfff","recruiting-coral":"#F43F5E","on-tertiary-fixed":"#2a1700","on-primary":"#ffffff","surface":"#faf8ff","tertiary-fixed-dim":"#ffb95f","on-primary-fixed":"#100069","primary-container":"#4338ca","error-container":"#ffdad6","surface-container-low":"#f2f3ff","on-tertiary":"#ffffff","border-subtle":"#E2E8F0","inverse-on-surface":"#eef0ff","on-error-container":"#93000a","surface-bright":"#faf8ff","on-primary-fixed-variant":"#372abf","tertiary-container":"#744800","surface-tint":"#5148d7","outline-variant":"#c7c4d7","surface-canvas":"#F8FAFC","inverse-primary":"#c3c0ff","surface-card":"#FFFFFF","surface-container-lowest":"#ffffff","on-secondary-fixed":"#00201d","error":"#ba1a1a","secondary-fixed":"#89f5e7","tertiary-fixed":"#ffddb8","primary":"#2a14b4","on-tertiary-fixed-variant":"#653e00","on-background":"#131b2e"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"margin-mobile":"1rem","space-md":"1rem","space-xl":"2rem","gutter-mobile":"0.75rem","space-lg":"1.5rem","gutter":"1rem","space-sm":"0.5rem","space-xs":"0.25rem","margin":"1.5rem"},fontFamily:{"headline-md":["Plus Jakarta Sans"],"label-lg":["Inter"],"body-sm":["Plus Jakarta Sans"],"label-sm":["Inter"],"body-lg":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"display":["Plus Jakarta Sans"],"code":["Inter"],"headline-lg-mobile":["Plus Jakarta Sans"],"label-md":["Inter"],"headline-sm":["Plus Jakarta Sans"]},fontSize:{"headline-md":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],"label-lg":["14px",{lineHeight:"20px",letterSpacing:"0.01em",fontWeight:"600"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"label-sm":["10px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"headline-lg":["28px",{lineHeight:"36px",letterSpacing:"-0.015em",fontWeight:"700"}],"display":["36px",{lineHeight:"44px",letterSpacing:"-0.02em",fontWeight:"800"}],"code":["12px",{lineHeight:"16px",fontWeight:"500"}],"headline-lg-mobile":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"700"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"500"}],"headline-sm":["18px",{lineHeight:"24px",fontWeight:"600"}]}}}};</script></head><body class="bg-surface-canvas text-on-surface font-body-md antialiased"><aside class="fixed left-0 top-0 h-screen w-64 bg-surface-card z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="p-space-lg"><div class="flex items-center gap-space-sm mb-space-xs"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]">school</span></div><div><span class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface block leading-none">CampusFolio</span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium block mt-1">Kolegium Akademik RI</span></div></div><div class="mt-space-md inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/20 text-on-secondary-container"><span class="material-symbols-outlined text-[14px] text-secondary">verified</span><span class="font-label-sm text-label-sm font-semibold tracking-wide">Kemenristekdikti Verified</span></div></div><nav class="px-space-md flex flex-col gap-space-xs mt-space-xs" data-active-classes="bg-primary-fixed text-primary font-bold shadow-sm"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="beranda" href="#"><span class="material-symbols-outlined text-[20px]">home</span><span class="font-label-lg text-label-lg">Beranda</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="jejaring-teman" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span class="font-label-lg text-label-lg">Jejaring Teman</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg transition-all bg-primary-fixed text-primary font-bold shadow-sm" data-path="jelajah-rekomendasi" href="#"><span class="material-symbols-outlined text-[20px]">auto_awesome</span><span class="font-label-lg text-label-lg">Jelajah Rekomendasi</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="portofolio" href="#"><span class="material-symbols-outlined text-[20px]">folder_special</span><span class="font-label-lg text-label-lg">Portofolio</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="pesan-kolaborasi" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">forum</span><span class="font-label-lg text-label-lg">Pesan Kolaborasi</span></div><span class="px-2 py-0.5 rounded-full bg-recruiting-coral text-on-error font-label-sm text-label-sm font-bold">3</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="profil" href="#"><span class="material-symbols-outlined text-[20px]">person</span><span class="font-label-lg text-label-lg">Profil</span></a></nav></div><div class="p-space-lg mx-space-md mb-space-lg rounded-xl bg-surface-container-low"><div class="flex items-center gap-2 mb-1"><span class="w-2 h-2 rounded-full bg-match-emerald animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface font-semibold">Node Kampus Aktif</span></div><p class="font-body-sm text-body-sm text-on-surface-variant">Siklus Semester Genap</p><div class="mt-space-xs font-code text-code text-on-surface-variant font-medium">AY 2025/2026</div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-card/85 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="max-w-7xl mx-auto h-16 px-space-lg flex items-center justify-between gap-space-lg"><div class="flex-1 max-w-xl"><div class="relative flex items-center w-full"><span class="material-symbols-outlined absolute left-3.5 text-[20px] text-outline pointer-events-none">search</span><input class="w-full h-11 pl-11 pr-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary transition-all" placeholder="Cari mahasiswa, keahlian, topik proyek riset..." type="text"/></div></div><div class="flex items-center gap-space-lg"><button class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-recruiting-coral rounded-full ring-2 ring-surface-card"></span></button><div class="h-8 w-px bg-surface-container-high"></div><div class="flex items-center gap-space-sm"><div class="text-right hidden sm:block"><div class="font-label-lg text-label-lg text-on-surface font-bold leading-tight">Raden Satria</div><div class="font-label-sm text-label-sm text-on-surface-variant">Teknik Informatika '21</div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="w-full pt-16 bg-surface-canvas flex-1"><div class="max-w-7xl mx-auto px-space-lg py-space-lg"><div class="flex flex-col w-full relative">
+<!-- ==================== BACKGROUND PAGE: EXPLORE & RECOMMENDATIONS ==================== -->
+<div class="flex flex-col w-full opacity-60 pointer-events-none select-none filter blur-[0.5px]">
+<!-- Header Section -->
+<div class="flex flex-col gap-space-xs mb-space-lg">
+<div class="flex items-center gap-space-sm text-secondary font-label-md">
+<span class="material-symbols-outlined text-[18px]">neurology</span>
+<span>Katalog Kolaborasi Antarmahasiswa</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-extrabold tracking-tight">
+        Jelajah &amp; Rekomendasi Talenta AI
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+        Temukan kolaborator riset dan proyek kompetisi dengan algoritma pencocokan kompetensi lintas prodi berbasis rekam jejak akademik.
+      </p>
+</div>
+<!-- Search & Filter Controls -->
+<div class="bg-surface-card rounded-xl shadow-sm p-space-md mb-space-lg flex flex-col lg:flex-row items-stretch lg:items-center gap-space-md">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline">search</span>
+<input class="w-full h-11 pl-11 pr-10 rounded-lg bg-surface-container-low text-on-surface-variant font-body-md text-body-md" disabled="" type="text" value="Cari berdasarkan nama, keahlian (misal: Flutter, PyTorch, Figma)..."/>
+<span class="material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">tune</span>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap">
+<div class="h-11 px-space-md rounded-lg bg-surface-container-low flex items-center justify-between gap-space-sm text-on-surface-variant font-label-md">
+<span>Jurusan: <strong class="text-on-surface">Semua</strong></span>
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</div>
+<div class="h-11 px-space-md rounded-lg bg-surface-container-low flex items-center justify-between gap-space-sm text-on-surface-variant font-label-md">
+<span>Angkatan: <strong class="text-on-surface">Semua</strong></span>
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</div>
+<div class="h-11 px-space-md rounded-lg bg-surface-container-low flex items-center justify-between gap-space-sm text-on-surface-variant font-label-md">
+<span>Keahlian: <strong class="text-on-surface">Software &amp; IoT</strong></span>
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</div>
+</div>
+</div>
+<!-- Segmented 4 Tabs -->
+<div class="flex items-center gap-space-xs mb-space-lg">
+<div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary-fixed text-primary font-label-lg font-bold shadow-sm">
+<span>Mahasiswa</span>
+<span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm font-semibold text-[11px]">24</span>
+</div>
+<div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-card text-on-surface-variant font-label-lg font-medium shadow-sm">
+<span>Postingan</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm font-semibold text-[11px]">18</span>
+</div>
+<div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-card text-on-surface-variant font-label-lg font-medium shadow-sm">
+<span>Portofolio</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm font-semibold text-[11px]">42</span>
+</div>
+<div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-card text-on-surface-variant font-label-lg font-medium shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+<span>Profil Tersimpan</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed-dim text-primary font-label-sm font-semibold text-[11px]">4</span>
+</div>
+</div>
+<!-- Candidate Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg mb-space-xl"><!-- Card 1: Target Focus Candidate (Hakim) -->
+<div class="bg-surface-card rounded-xl p-space-lg shadow-sm flex flex-col justify-between relative ring-2 ring-primary/20">
+<div class="flex flex-col">
+<div class="flex items-start justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary font-headline-sm font-bold flex items-center justify-center">
+          HK
+        </div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Hakim</span>
+<span class="material-symbols-outlined text-[16px] text-secondary" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Sistem Informasi • Angkatan 2023</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+</button>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-match-emerald/10 text-match-emerald font-label-sm w-fit mb-space-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+<span>92% AI Match</span>
+</div>
+<div class="px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm mb-space-md flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-primary">edit_note</span>
+<span class="truncate">Catatan: Kandidat UI/UX Gemastik</span>
+</div>
+<div class="flex flex-wrap gap-1.5 mb-space-lg">
+<span class="px-2.5 py-1 rounded-md bg-surface-container font-label-md text-on-surface">Figma</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container font-label-md text-on-surface">Flutter</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container font-label-md text-on-surface">REST API</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container font-label-md text-on-surface">Design System</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm pt-space-sm">
+<button class="flex-1 h-9 rounded-lg bg-surface-container-high text-on-surface font-label-md font-semibold">Lihat Profil</button>
+<button class="flex-1 h-9 rounded-lg bg-primary text-on-primary font-label-md font-semibold shadow-sm">Ajak Kolaborasi</button>
+</div>
+</div>
+<!-- Card 2: Aisyah Putri -->
+<div class="bg-surface-card rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex flex-col">
+<div class="flex items-start justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-surface-container-highest text-primary font-headline-sm font-bold flex items-center justify-center">
+          AP
+        </div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Aisyah Putri</span>
+<span class="material-symbols-outlined text-[16px] text-secondary" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Teknik Informatika • Angkatan 2022</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+</button>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-match-emerald/10 text-match-emerald font-label-sm w-fit mb-space-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+<span>94% AI Match</span>
+</div>
+<div class="px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm mb-space-md flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-primary">edit_note</span>
+<span class="truncate">Catatan: Riset NLP &amp; FastAPI</span>
+</div>
+<div class="flex flex-wrap gap-1.5 mb-space-lg">
+<span class="px-2.5 py-1 rounded-md bg-surface-container font-label-md text-on-surface">Python</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container font-label-md text-on-surface">FastAPI</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container font-label-md text-on-surface">PyTorch</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm pt-space-sm">
+<button class="flex-1 h-9 rounded-lg bg-surface-container-high text-on-surface font-label-md font-semibold">Lihat Profil</button>
+<button class="flex-1 h-9 rounded-lg bg-primary-container text-on-primary font-label-md font-semibold">Ajak Kolaborasi</button>
+</div>
+</div>
+<!-- Card 3: Farhan Hakim -->
+<div class="bg-surface-card rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex flex-col">
+<div class="flex items-start justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-secondary-container/50 text-secondary font-headline-sm font-bold flex items-center justify-center">
+          FH
+        </div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Farhan Hakim</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Rekayasa Perangkat Lunak '22</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low text-outline flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</button>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-match-emerald/10 text-match-emerald font-label-sm w-fit mb-space-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+<span>89% AI Match</span>
+</div>
+<div class="px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm mb-space-md flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-outline">edit_note</span>
+<span class="truncate text-outline">Belum ada catatan</span>
+</div>
+<div class="flex flex-wrap gap-1.5 mb-space-lg">
+<span class="px-2.5 py-1 rounded-md bg-surface-container font-label-md text-on-surface">Dart</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container font-label-md text-on-surface">Bloc</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container font-label-md text-on-surface">PostgreSQL</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm pt-space-sm">
+<button class="flex-1 h-9 rounded-lg bg-surface-container-high text-on-surface font-label-md font-semibold">Lihat Profil</button>
+<button class="flex-1 h-9 rounded-lg bg-primary-container text-on-primary font-label-md font-semibold">Ajak Kolaborasi</button>
+</div>
+</div></div>
+</div>
+<!-- ==================== FOREGROUND MODAL BACKDROP & DIALOG ==================== -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/40 backdrop-blur-[3px] overflow-y-auto">
+<!-- Modal Card Container -->
+<div class="relative w-full bg-surface-card rounded-2xl shadow-2xl flex flex-col my-auto overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-w-lg">
+<!-- Modal Header -->
+<div class="px-6 py-5 bg-surface-card flex items-start justify-between gap-4 border-b border-surface-container-high">
+<div class="flex items-start gap-3.5">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[22px]">forum</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface leading-tight">
+              Ajak Kolaborasi via Pesan
+            </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Kirimkan pesan pembuka dan ajakan sinergi proyek ke rekan mahasiswa
+            </p>
+</div>
+</div>
+<button aria-label="Tutup Dialog" class="w-8 h-8 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-high flex items-center justify-center transition-colors shrink-0" id="closeModalBtn">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Body -->
+<div class="p-6 flex flex-col gap-5 overflow-y-auto max-h-[calc(86vh-140px)]">
+<!-- 1. Candidate Summary Card -->
+<div class="bg-surface-container-low rounded-xl p-3.5 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-12 h-12 rounded-xl bg-primary text-on-primary font-headline-sm font-bold flex items-center justify-center shrink-0 shadow-sm">
+              HK
+            </div>
+<div class="min-w-0 flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg font-bold text-on-surface truncate">Hakim</span>
+<span class="material-symbols-outlined text-[15px] text-secondary shrink-0" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-code text-code text-[11px] text-on-surface-variant">NIM 23060511...</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate mt-0.5">Sistem Informasi • Angkatan 2023</span>
+</div>
+</div>
+<div class="shrink-0 px-2.5 py-1 rounded-full bg-match-emerald/10 text-match-emerald font-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+<span>92% AI Match</span>
+</div>
+</div>
+<!-- 2. Optional Project Context Selector -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md font-semibold text-on-surface flex items-center gap-1">
+<span>Tautkan Konteks Proyek (Opsional)</span>
+</label>
+<span class="material-symbols-outlined text-[16px] text-outline cursor-help" title="Menyematkan postingan proyek mempermudah rekan memahami peran yang dibutuhkan">info</span>
+</div>
+<div class="relative">
+<button class="w-full h-11 px-3.5 rounded-xl bg-surface-card hover:bg-surface-container-lowest text-left text-on-surface font-body-md text-body-md flex items-center justify-between shadow-sm ring-1 ring-outline-variant focus:outline-none focus:ring-2 focus:ring-primary transition-all" type="button">
+<div class="flex items-center gap-2.5 truncate">
+<span class="material-symbols-outlined text-[18px] text-primary shrink-0">folder_open</span>
+<span class="font-medium truncate">Pencarian UI/UX &amp; Flutter Dev — Lomba Gemastik 2026</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline shrink-0 ml-2">unfold_more</span>
+</button>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] leading-tight">
+            Rekan akan langsung melihat deskripsi kebutuhan tim dan komitmen waktu saat membuka pesan.
+          </span>
+</div>
+<!-- 3. Editable Opening Message Textarea -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md font-semibold text-on-surface" for="collabMessage">
+              Pesan Pembuka Kolaborasi <span class="text-recruiting-coral">*</span>
+</label>
+<span class="font-code text-code text-[11px] text-on-surface-variant font-medium" id="charCounter">185 / 500 karakter</span>
+</div>
+<div class="relative">
+<textarea class="w-full rounded-xl p-3.5 font-body-md text-body-md text-on-surface bg-surface-card shadow-sm ring-1 ring-outline-variant focus:ring-2 focus:ring-primary focus:outline-none resize-none transition-all leading-relaxed" id="collabMessage" maxlength="500" rows="4">Halo Hakim, profil keahlian UI/UX dan Flutter Anda sangat cocok dengan tim kami untuk Lomba Gemastik 2026. Tertarik berdiskusi teknis dan meninjau rancangan awal sistem kami?</textarea>
+</div>
+<!-- Quick Suggestion Pills -->
+<div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+<button class="quick-pill px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm text-[11px] font-medium transition-colors" data-insert=" Apresiasi karya portofolio Anda di CampusFolio!" type="button">
+              + Apresiasi Portofolio
+            </button>
+<button class="quick-pill px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm text-[11px] font-medium transition-colors" data-insert=" Bersedia luangkan waktu 15 menit daring minggu ini?" type="button">
+              + Jadwalkan Diskusi Meet
+            </button>
+<button class="quick-pill px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm text-[11px] font-medium transition-colors" data-insert=" Tautan repositori publik dan PRD tim siap dibagikan." type="button">
+              + Tinjau Repositori
+            </button>
+</div>
+</div>
+<!-- 4. Hybrid Anti-Spam Info Banner -->
+<div class="bg-primary-fixed/30 rounded-xl p-3.5 flex items-start gap-3">
+<span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">security</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-primary">Kebijakan Anti-Spam Kampus Terpadu</span>
+<p class="font-body-sm text-body-sm text-on-surface text-[12px] leading-relaxed mt-0.5">
+              Karena belum berada dalam jejaring teman, pesan ini akan masuk ke tab <strong>Permintaan Kolaborasi</strong> Hakim (maksimal 1 pesan pembuka hingga disetujui untuk menjaga kenyamanan civitas).
+            </p>
+</div>
+</div>
+<!-- 5. Bookmark & Private Note Section -->
+<div class="bg-surface-container-low rounded-xl p-3.5 flex flex-col gap-2.5">
+<label class="flex items-center gap-2.5 cursor-pointer select-none">
+<div class="relative flex items-center justify-center">
+<input checked="" class="peer sr-only" id="bookmarkCheck" type="checkbox"/>
+<div class="w-5 h-5 rounded bg-surface-card ring-1 ring-outline peer-checked:bg-primary peer-checked:ring-primary flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-on-primary text-[15px] font-bold">check</span>
+</div>
+</div>
+<span class="font-label-md text-label-md font-semibold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+              Simpan ke Profil Tersimpan (Bookmark Privat)
+            </span>
+</label>
+<!-- Inline Expanded Note Input -->
+<div class="flex flex-col gap-1 pl-7" id="privateNoteWrapper">
+<div class="w-full bg-surface-card rounded-lg px-3 py-2 flex items-center gap-2 ring-1 ring-outline-variant shadow-sm focus-within:ring-2 focus-within:ring-primary">
+<span class="material-symbols-outlined text-[16px] text-primary shrink-0">edit_note</span>
+<input class="w-full bg-transparent font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none" id="privateNote" placeholder="Tambah catatan pengingat internal..." type="text" value="Kandidat UI/UX Gemastik"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">
+              Hanya Anda yang dapat melihat catatan evaluasi kandidat ini.
+            </span>
+</div>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="px-6 py-4 bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-surface-container-high">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-[11px] self-start sm:self-auto">
+<span class="material-symbols-outlined text-[14px] text-match-emerald">lock</span>
+<span>Dienkripsi &amp; Terverifikasi SSO Kampus</span>
+</div>
+<div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+<button class="px-4 py-2 rounded-xl border border-surface-container-high text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md font-medium text-sm transition-colors" id="cancelBtn" type="button">Batal</button>
+<button class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md font-semibold text-sm shadow-md shadow-primary/25 flex items-center gap-2 active:scale-95 transition-all" id="sendBtn" type="button">
+<span>Kirim Pesan Pembuka</span>
+<span class="material-symbols-outlined text-[16px]">send</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Inline Client Interaction Script -->
+<script>
+    (function initCollabModal() {
+      const textarea = document.getElementById('collabMessage');
+      const counter = document.getElementById('charCounter');
+      const pills = document.querySelectorAll('.quick-pill');
+      const bookmarkCheck = document.getElementById('bookmarkCheck');
+      const noteWrapper = document.getElementById('privateNoteWrapper');
+      const sendBtn = document.getElementById('sendBtn');
+      const cancelBtn = document.getElementById('cancelBtn');
+      const closeBtn = document.getElementById('closeModalBtn');
+
+      function updateCounter() {
+        if (!textarea || !counter) return;
+        const len = textarea.value.length;
+        counter.textContent = `${len} / 500 karakter`;
+      }
+
+      if (textarea) {
+        textarea.addEventListener('input', updateCounter);
+        updateCounter();
+      }
+
+      pills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          const insertText = pill.getAttribute('data-insert') || '';
+          if (textarea) {
+            textarea.value = (textarea.value.trim() + insertText).slice(0, 500);
+            updateCounter();
+            textarea.focus();
+          }
+        });
+      });
+
+      if (bookmarkCheck && noteWrapper) {
+        bookmarkCheck.addEventListener('change', () => {
+          if (bookmarkCheck.checked) {
+            noteWrapper.classList.remove('opacity-40', 'pointer-events-none');
+          } else {
+            noteWrapper.classList.add('opacity-40', 'pointer-events-none');
+          }
+        });
+      }
+
+      function handleDismiss() {
+        const dialog = sendBtn ? sendBtn.closest('.fixed') : null;
+        if (dialog) {
+          dialog.classList.add('opacity-0', 'transition-opacity', 'duration-200');
+          setTimeout(() => {
+            dialog.style.display = 'none';
+          }, 200);
+        }
+      }
+
+      if (cancelBtn) cancelBtn.addEventListener('click', handleDismiss);
+      if (closeBtn) closeBtn.addEventListener('click', handleDismiss);
+
+      if (sendBtn) {
+        sendBtn.addEventListener('click', () => {
+          sendBtn.disabled = true;
+          sendBtn.innerHTML = `
+            <span class="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+            <span>Mengirimkan...</span>
+          `;
+          setTimeout(() => {
+            sendBtn.innerHTML = `
+              <span class="material-symbols-outlined text-[16px]">check_circle</span>
+              <span>Terkirim!</span>
+            `;
+            setTimeout(handleDismiss, 600);
+          }, 800);
+        });
+      }
+    })();
+  </script>
+</div></div></main></div></body></html>

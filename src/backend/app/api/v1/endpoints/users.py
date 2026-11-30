@@ -1,12 +1,12 @@
 from typing import List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.database import get_db
-from app.core.exceptions import ConflictError, ForbiddenError, InvalidInputError, NotFoundError
+from app.core.exceptions import ConflictError, ForbiddenError, InvalidInputError, NotFoundError, NotImplementedStubError
 from app.core.normalizers import normalize_jurusan
 from app.core.security import can_moderate, get_current_user
 from app.models.entities import PortfolioItem, PortfolioSkill, Skill, User, UserSkill
@@ -14,6 +14,7 @@ from app.schemas.portfolio import (
     PortfolioPublicResponse,
     SkillBriefResponse,
     SkpiSummaryResponse,
+    SkpiTranscriptPreviewResponse,
     mask_document_number,
 )
 from app.schemas.profile import (
@@ -373,3 +374,39 @@ def get_user_skpi_summary(
         poin_per_kategori=skpi_calc["poin_per_kategori"],
         items=public_items,
     )
+
+
+@router.get(
+    "/{id}/skpi-transcript-preview",
+    response_model=SkpiTranscriptPreviewResponse,
+    summary="Pratinjau Transkrip SKPI Resmi Khusus Item Terverifikasi (Stub v2.0)",
+    openapi_extra={"x-stub": True},
+)
+def get_skpi_transcript_preview(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Mengambil pratinjau transkrip SKPI resmi & status kelayakan unduh PDF (Pemilik, Kaprodi se-prodi, Admin)."""
+    raise NotImplementedStubError("GET /users/{id}/skpi-transcript-preview")
+
+
+@router.get(
+    "/{id}/skpi-transcript.pdf",
+    response_class=Response,
+    responses={
+        200: {
+            "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}},
+            "description": "Berkas PDF Transkrip Portofolio & SKPI Resmi (Cache-Control: no-store)",
+        }
+    },
+    summary="Unduh Berkas PDF Transkrip SKPI Resmi (Stub v2.0)",
+    openapi_extra={"x-stub": True},
+)
+def download_skpi_transcript_pdf(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Menghasilkan dan mengunduh PDF Transkrip SKPI resmi dengan kode verifikasi & Cache-Control: no-store."""
+    raise NotImplementedStubError("GET /users/{id}/skpi-transcript.pdf")

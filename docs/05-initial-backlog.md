@@ -32,6 +32,20 @@
 
 ---
 
+## Backlog Pengembangan Rilis v2.0.0 (Social Interaction, Collaboration DM, & Academic Utilities)
+
+| ID | User Story | Prioritas | PIC Utama | Acceptance Criteria Singkat | Status (v2.0.0) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **US-19** | Sebagai mahasiswa atau staf, saya ingin memberikan apresiasi (*like*) secara persisten pada postingan yang relevan agar dukungan akademis tercatat akurat. | **Must** | Hacker / Hipster | Aksi like/unlike idempoten via `UNIQUE (post_id, user_id)`, *rate limit* 60/menit, hitungan & daftar liker disaring `exclude_hidden`, dan `404` bila diblokir. | `[ ]` **Planned (Fase 2 Contract Ready)** |
+| **US-20** | Sebagai mahasiswa atau staf, saya ingin menulis komentar dan membalas diskusi pada postingan secara aman agar kolaborasi dan pembinaan prodi berjalan langsung di linimasa. | **Must** | Hacker / Hipster | Mendukung balasan 1 level (`(post_id, parent_comment_id)` + trigger kedalaman), sortir `terbaru`/`terlama` (tanpa like komentar), badge `"Kaprodi <prodi>"`/`"Admin"`, AI-2 prescreening (`menunggu_review` tersembunyi dari publik), tombstone anonim, serta isolasi blokir `exclude_hidden`. | `[ ]` **Planned (Fase 2 Contract Ready)** |
+| **US-21** | Sebagai mahasiswa atau staf, saya ingin melaporkan komentar pelanggar dan mengelola antrean moderasi komentar agar diskusi kampus tetap sehat. | **Must** | Hacker | Pelaporan komentar memicu *Post-Report Shielding*; yurisdiksi moderasi mengikuti prodi penulis komentar ter-normalisasi (fallback Admin jika kosong; read-only bagi Kaprodi pemilik postingan beda prodi); *soft-delete takedown* tanpa melanggar constraint bila akun staf dihapus. | `[ ]` **Planned (Fase 2 Contract Ready)** |
+| **US-22** | Sebagai mahasiswa, saya ingin mengirim pesan kolaborasi langsung (DM) dalam model hybrid agar ajakan kerja sama tim berjalan cepat tanpa membuka celah spam. | **Must** | Hacker / Hipster | Bebas chat 2 arah bagi teman (`diterima`); non-teman dibatasi maks. 1 pesan pembuka (`client_message_id` idempoten, `last_read_message_id`, keyset pagination); penolakan senyap tampak menunggu + cooldown 24 jam; lampiran terotorisasi & tanpa kebocoran `ai_match_percent`; room *read-only* `"unavailable"` netral bila terblokir; WebSocket + polling fallback. | `[ ]` **Planned (Fase 2 Contract Ready)** |
+| **US-23** | Sebagai mahasiswa atau staf, saya ingin melaporkan pesan DM bermasalah dan meninjau bukti laporan tanpa mengintip privasi inbox lain agar keamanan komunikasi terjaga. | **Should** | Hacker | Aksi *long-press* pesan / menu *"Laporkan Percakapan"* (validasi peserta anti-IDOR `404`, pemberitahuan ikut terbaginya pesan tetangga); laporan menyimpan *content snapshot*; Kaprodi prodi pengirim terlapor / Admin hanya melihat cuplikan terlapor (+ maks. 2 pesan sekitar), korban lintas prodi melihat status `"diteruskan_ke_prodi_terlapor"`. | `[ ]` **Planned (Fase 2 Contract Ready)** |
+| **US-24** | Sebagai mahasiswa, saya ingin menyimpan (*bookmark*) profil kandidat kolaborator beserta catatan pribadi secara privat agar mudah ditindaklanjuti saat membentuk tim. | **Should** | Hipster / Hacker | Tombol bookmark di kartu Jelajah & Profil Publik, tab khusus `Profil Tersimpan` di halaman Jelajah, bersifat 100% privat tanpa notifikasi ke target, catatan maks. 160 karakter, dan tersaring otomatis `exclude_hidden` saat terblokir. | `[ ]` **Planned (Fase 2 Contract Ready)** |
+| **US-25** | Sebagai mahasiswa atau staf berwenang, saya ingin melihat pratinjau dan mengunduh Transkrip SKPI Resmi dalam format PDF agar rekap capaian terverifikasi siap digunakan secara administratif. | **Should** | Hacker / Hipster | Tersedia modal/sheet pratinjau PDF di Portofolio (`expo-file-system` + `expo-sharing` di Mobile) & akses Kaprodi di Staff Hub (`terverifikasi` saja sesuai bobot `skpi=1`, `sertifikat=1`, `artikel_ilmiah=2`, `proyek=0`), tombol nonaktif bila 0 dokumen, kode verifikasi tersimpan di `skpi_transcripts` (konsisten preview ↔ PDF ↔ lookup verifikasi), font TTF non-ASCII, `Cache-Control: no-store`, & RBAC `403` (`404` bila diblokir). | `[ ]` **Planned (Fase 2 Contract Ready)** |
+
+---
+
 ## Matriks Pemetaan Role
 
 | Fitur / Backlog | Mahasiswa | Moderator (Kaprodi) | Admin (Kemahasiswaan) |
@@ -44,13 +58,19 @@
 | Tinjau Konten & Terima Laporan (US-10, US-11) | - | V (Khusus Prodi) | V (Seluruh Prodi) |
 | Hapus / Takedown Postingan (US-17) | - | V | V |
 | Dashboard Home Sentral (US-18) | V (Versi Mhs) | V (Versi Moderator) | V (Versi Admin) |
+| **Apresiasi / Likes Postingan (US-19)** | V | V *(Feed Terbuka)* | V *(Feed Terbuka)* |
+| **Komentar & Reply 1 Level (US-20)** | V | V *(Pembinaan Prodi)* | V |
+| **Moderasi & Takedown Komentar (US-21)** | - *(Hapus milik sendiri)* | V *(Khusus Prodi)* | V *(Lintas Prodi)* |
+| **Direct Message Hybrid (US-22)** | V | - | - |
+| **Audit Laporan Pesan DM (US-23)** | - *(Hanya Lapor)* | V *(Khusus Prodi — Snippet)* | V *(Lintas Prodi — Snippet)* |
+| **Bookmark Profil Privat (US-24)** | V | V *(Opsional)* | V *(Opsional)* |
+| **Export PDF Transkrip SKPI (US-25)** | V *(Milik Sendiri)* | V *(Mahasiswa Se-Prodi)* | V *(Seluruh Prodi)* |
 
 ---
 
-## Fitur Ditunda / Out-of-Scope (Rencana Pengembangan v2.0.0)
+## Fitur Tetap Out-of-Scope (Pasca-v2.0.0)
 
-| Fitur / Modul | Deskripsi Kebutuhan | Prioritas Awal | Alasan Penundaan & Justifikasi Teknis |
+| Fitur / Modul | Deskripsi Kebutuhan | Prioritas | Alasan Penundaan & Justifikasi Teknis |
 | :--- | :--- | :---: | :--- |
-| **Suka (Likes)** | Mahasiswa dapat menyukai (*like*) postingan rekan dan melihat jumlah likes. | **Won't (v1.0)** | Menghindari kompleksitas polling/counter race condition dan notifikasi spam sebelum ada batasan frekuensi interaksi. |
-| **Komentar (Comments)**| Mahasiswa dapat memberikan tanggapan teks langsung di bawah postingan linimasa. | **Won't (v1.0)** | Membutuhkan arsitektur moderasi relasional penuh (`reports.comment_id`, AI-2 comment filter, takedown audit trail) demi etika kampus. |
-| **Chat Direct Message**| Kirim pesan instan dua arah antar mahasiswa yang berteman via WebSocket. | **Won't (v1.0)** | Komunikasi kolaborasi diarahkan secara aman ke kontak resmi profil mahasiswa (Email Kampus, LinkedIn). |
+| **Video Hosting Berdurasi Panjang** | Unggah & streaming berkas video langsung ke server kampus. | **Won't (v2.0)** | Menghemat kapasitas penyimpanan/bandwidth serta menghindari kebutuhan pipeline moderasi video otomatis; tautan video eksternal tetap dapat disematkan di portofolio. |
+| **Integrasi Payment Gateway** | Transaksi berbayar / monetisasi di dalam platform. | **Won't (v2.0)** | Ruang lingkup proyek murni berfokus pada portofolio akademik, validasi SKPI, dan kolaborasi mahasiswa. |

@@ -19,6 +19,7 @@ class StudentDashboardSummary(BaseModel):
     total_portofolio_perlu_revisi: int
     pending_friend_requests: int
     unread_notifications_count: int
+    unread_messages_count: int = 0
     recent_verified_portfolios: List[RecentPortfolioItemSummary] = []
 
 
@@ -29,6 +30,7 @@ class ModeratorDashboardSummary(BaseModel):
     pending_portfolio_reviews: int
     pending_reports: int
     pending_posts: int
+    pending_comments: int = 0
 
 
 class AdminDashboardSummary(BaseModel):
@@ -38,6 +40,7 @@ class AdminDashboardSummary(BaseModel):
     pending_portfolio_reviews: int
     pending_reports: int
     pending_posts: int
+    pending_comments: int = 0
     total_takedown: int
 
 

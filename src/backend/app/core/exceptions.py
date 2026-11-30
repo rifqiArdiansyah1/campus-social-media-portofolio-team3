@@ -67,3 +67,14 @@ class RateLimitError(AppError):
         extra: Optional[dict] = None,
     ):
         super().__init__(status_code=429, code=code, detail=detail, headers=headers, extra=extra)
+
+
+class NotImplementedStubError(AppError):
+    def __init__(
+        self,
+        feature: str = "Fitur v2.0.0",
+        detail: Optional[str] = None,
+        code: str = "NOT_IMPLEMENTED",
+    ):
+        msg = detail or f"Kontrak API '{feature}' siap; logika penuh akan diimplementasikan pada Fase 3."
+        super().__init__(status_code=501, code=code, detail=msg)

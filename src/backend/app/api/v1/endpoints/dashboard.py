@@ -100,6 +100,7 @@ def get_dashboard_summary(
                 total_portofolio_perlu_revisi=skpi_calc["total_perlu_revisi"],
                 pending_friend_requests=pending_friends,
                 unread_notifications_count=unread_notifs,
+                unread_messages_count=0,
                 recent_verified_portfolios=recent_verified,
             )
         )
@@ -115,6 +116,7 @@ def get_dashboard_summary(
                     pending_portfolio_reviews=0,
                     pending_reports=0,
                     pending_posts=0,
+                    pending_comments=0,
                 )
             )
 
@@ -128,6 +130,7 @@ def get_dashboard_summary(
                 pending_portfolio_reviews=queue_counts["portofolio_menunggu"],
                 pending_reports=queue_counts["laporan_baru"],
                 pending_posts=queue_counts["post_menunggu"],
+                pending_comments=queue_counts["comment_menunggu"],
             )
         )
 
@@ -166,6 +169,7 @@ def get_dashboard_summary(
                 pending_portfolio_reviews=queue_counts["portofolio_menunggu"],
                 pending_reports=queue_counts["laporan_baru"],
                 pending_posts=queue_counts["post_menunggu"],
+                pending_comments=queue_counts["comment_menunggu"],
                 total_takedown=total_takedown,
             )
         )

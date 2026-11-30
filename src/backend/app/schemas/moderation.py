@@ -63,5 +63,6 @@ class ModerationQueueItemResponse(BaseModel):
 
 class ModerationSummaryResponse(BaseModel):
     post_menunggu: int
+    comment_menunggu: int = 0
     laporan_baru: int
     portofolio_menunggu: int

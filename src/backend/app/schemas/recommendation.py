@@ -2,6 +2,8 @@ from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas.bookmark import CollaborationCapabilityMixin
+
 
 class CandidateProfile(BaseModel):
     user_id: str
@@ -13,7 +15,7 @@ class CandidateProfile(BaseModel):
     interests: List[str] = Field(default_factory=list)
 
 
-class RecommendationItem(BaseModel):
+class RecommendationItem(CollaborationCapabilityMixin):
     user_id: str
     rec_id: Optional[int] = Field(default=None, description="ID log rekomendasi untuk feedback")
     name: Optional[str] = None

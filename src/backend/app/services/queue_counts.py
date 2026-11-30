@@ -38,6 +38,7 @@ def get_staff_queue_counts(db: Session, current_user: User) -> Dict[str, int]:
         .join(Post, Report.post_id == Post.post_id)
         .join(User, Post.user_id == User.user_id)
         .filter(
+            Report.post_id.isnot(None),
             Post.is_deleted == False,  # noqa: E712
             Report.status.in_(["baru", "diproses"]),
         )
@@ -56,6 +57,7 @@ def get_staff_queue_counts(db: Session, current_user: User) -> Dict[str, int]:
 
     return {
         "post_menunggu": post_menunggu,
+        "comment_menunggu": 0,
         "laporan_baru": laporan_baru,
         "portofolio_menunggu": portofolio_menunggu,
     }

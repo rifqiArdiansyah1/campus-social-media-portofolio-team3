@@ -93,6 +93,7 @@ def acquire_social_pair_lock(db: Session, user_a_id: int, user_b_id: int):
     """
     import hashlib
     import struct
+
     from sqlalchemy import text
 
     if db.bind and db.bind.dialect.name == "postgresql":

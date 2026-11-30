@@ -3,6 +3,8 @@ from typing import List, Optional, Union
 
 from pydantic import BaseModel, Field
 
+from app.schemas.bookmark import CollaborationCapabilityMixin
+
 
 class SearchSkillItem(BaseModel):
     skill_id: int
@@ -10,7 +12,7 @@ class SearchSkillItem(BaseModel):
     tipe: str = "skill"
 
 
-class StudentSearchResult(BaseModel):
+class StudentSearchResult(CollaborationCapabilityMixin):
     user_id: int
     nama: str
     nim: str

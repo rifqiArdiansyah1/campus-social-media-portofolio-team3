@@ -7,8 +7,10 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import TypeAdapter
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -17,6 +19,7 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.exceptions import AppError
+from app.schemas.message import WsClientFrame, WsServerFrame
 from app.services.storage import storage_service
 
 logger = logging.getLogger("campusfolio")
@@ -89,7 +92,7 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
             messages.append(f"{field_name}: {clean_msg}")
         else:
             messages.append(clean_msg)
-    
+
     error_detail = "; ".join(messages) if messages else "Validasi input gagal"
     return JSONResponse(
         status_code=422,
@@ -114,6 +117,7 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
         422: "UNPROCESSABLE_ENTITY",
         429: "TOO_MANY_REQUESTS",
         500: "INTERNAL_SERVER_ERROR",
+        501: "NOT_IMPLEMENTED",
         502: "BAD_GATEWAY",
         503: "SERVICE_UNAVAILABLE"
     }
@@ -134,6 +138,40 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
             "code": "INTERNAL_SERVER_ERROR"
         }
     )
+
+
+def custom_openapi():
+    """Menambahkan definisi frame WebSocket (/api/v1/ws/chat) ke components.schemas OpenAPI."""
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    openapi_schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+    )
+    schemas = openapi_schema.setdefault("components", {}).setdefault("schemas", {})
+
+    for name, frame_type, mode in (
+        ("WsClientFrame", WsClientFrame, "validation"),
+        ("WsServerFrame", WsServerFrame, "serialization"),
+    ):
+        adapter_schema = TypeAdapter(frame_type).json_schema(
+            ref_template="#/components/schemas/{model}",
+            mode=mode,
+        )
+        nested_defs = adapter_schema.pop("$defs", {})
+        for def_name, def_schema in nested_defs.items():
+            schemas.setdefault(def_name, def_schema)
+        adapter_schema.setdefault("title", name)
+        schemas[name] = adapter_schema
+
+    app.openapi_schema = openapi_schema
+    return app.openapi_schema
+
+
+app.openapi = custom_openapi
 
 
 # Include unified API v1 router
