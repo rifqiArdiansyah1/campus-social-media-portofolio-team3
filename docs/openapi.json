@@ -3,7 +3,7 @@
   "info": {
     "title": "CampusFolio API",
     "description": "Backend API & Layanan AI untuk CampusFolio — Campus Social Media & Portfolio (Team 3)",
-    "version": "0.1.0"
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/auth/register": {

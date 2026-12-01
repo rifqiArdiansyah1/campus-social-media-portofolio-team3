@@ -8,6 +8,7 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 from pydantic import TypeAdapter, ValidationError
 
+from app.core.config import Settings
 from app.main import app
 from app.schemas.bookmark import BookmarkUpsertRequest
 from app.schemas.comment import (
@@ -75,10 +76,52 @@ def _has_auth_dependency(dependant) -> bool:
     return any(_has_auth_dependency(sub) for sub in getattr(dependant, "dependencies", []))
 
 
+def _collect_route_lookup(app_obj) -> Dict[Tuple[str, str], APIRoute]:
+    lookup: Dict[Tuple[str, str], APIRoute] = {}
+    try:
+        from fastapi.routing import iter_route_contexts
+
+        for ctx in iter_route_contexts(app_obj.routes):
+            route = getattr(ctx, "route", None)
+            if isinstance(route, APIRoute):
+                path = getattr(ctx, "path", None) or route.path_format
+                methods = getattr(ctx, "methods", None) or getattr(route, "methods", None) or []
+                for method in methods:
+                    lookup[(method.upper(), path)] = route
+        if lookup:
+            return lookup
+    except ImportError:
+        pass
+
+    def _walk(routes, prefix: str = "") -> None:
+        for route in routes:
+            if isinstance(route, APIRoute):
+                full_path = (
+                    route.path_format
+                    if route.path_format.startswith(prefix)
+                    else f"{prefix}{route.path_format}"
+                )
+                for method in route.methods or []:
+                    lookup[(method.upper(), full_path)] = route
+            elif hasattr(route, "routes"):
+                sub_prefix = getattr(route, "path", "") or ""
+                _walk(route.routes, f"{prefix}{sub_prefix}")
+
+    _walk(app_obj.routes)
+    return lookup
+
+
 def test_openapi_json_matches_app_without_drift():
     assert COMMITTED_OPENAPI_PATH.exists(), f"Missing committed OpenAPI spec at {COMMITTED_OPENAPI_PATH}"
-    app.openapi_schema = None
-    live_schema = app.openapi()
+    original_version = app.version
+    try:
+        app.version = Settings.model_fields["VERSION"].default or original_version
+        app.openapi_schema = None
+        live_schema = app.openapi()
+    finally:
+        app.version = original_version
+        app.openapi_schema = None
+
     with COMMITTED_OPENAPI_PATH.open("r", encoding="utf-8") as f:
         committed_schema = json.load(f)
 
@@ -104,11 +147,7 @@ def test_all_v2_stubs_require_authentication():
     stubs = _collect_stub_operations(schema)
     assert stubs, "Daftar stub OpenAPI kosong secara tidak terduga."
 
-    route_lookup: Dict[Tuple[str, str], APIRoute] = {}
-    for route in app.routes:
-        if isinstance(route, APIRoute):
-            for method in route.methods or []:
-                route_lookup[(method.upper(), route.path)] = route
+    route_lookup = _collect_route_lookup(app)
 
     client = TestClient(app)
 
