@@ -195,7 +195,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Pratinjau Transkrip SKPI Resmi Khusus Item Terverifikasi (Stub v2.0)
+         * Pratinjau Transkrip SKPI Resmi Khusus Item Terverifikasi (US-25)
          * @description Mengambil pratinjau transkrip SKPI resmi & status kelayakan unduh PDF (Pemilik, Kaprodi se-prodi, Admin).
          */
         get: operations["get_skpi_transcript_preview_api_v1_users__id__skpi_transcript_preview_get"];
@@ -215,7 +215,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Unduh Berkas PDF Transkrip SKPI Resmi (Stub v2.0)
+         * Unduh Berkas PDF Transkrip SKPI Resmi (US-25)
          * @description Menghasilkan dan mengunduh PDF Transkrip SKPI resmi dengan kode verifikasi & Cache-Control: no-store.
          */
         get: operations["download_skpi_transcript_pdf_api_v1_users__id__skpi_transcript_pdf_get"];
@@ -375,13 +375,13 @@ export interface paths {
         };
         get?: never;
         /**
-         * Berikan Apresiasi Like pada Postingan secara Idempoten (Stub v2.0)
+         * Berikan Apresiasi Like pada Postingan secara Idempoten (US-19)
          * @description Menambahkan apresiasi like pada postingan yang tayang (idempoten; Mahasiswa, Kaprodi, Admin).
          */
         put: operations["like_post_api_v1_posts__id__like_put"];
         post?: never;
         /**
-         * Batalkan Apresiasi Like pada Postingan secara Idempoten (Stub v2.0)
+         * Batalkan Apresiasi Like pada Postingan secara Idempoten (US-19)
          * @description Menghapus apresiasi like pengguna aktif pada postingan secara idempoten.
          */
         delete: operations["unlike_post_api_v1_posts__id__like_delete"];
@@ -398,7 +398,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Daftar Sivitas yang Memberi Like pada Postingan (Stub v2.0)
+         * Daftar Sivitas yang Memberi Like pada Postingan (US-19)
          * @description Mengambil daftar pemberi like pada postingan (terfilter exclude_hidden).
          */
         get: operations["list_post_likes_api_v1_posts__id__likes_get"];
@@ -418,13 +418,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Daftar Komentar & Preview Balasan pada Postingan (Stub v2.0)
+         * Daftar Komentar & Preview Balasan pada Postingan (US-20)
          * @description Mengambil utas komentar tingkat-0 beserta maksimal 3 pratinjau balasan dan status tombstone anonim.
          */
         get: operations["list_post_comments_api_v1_posts__id__comments_get"];
         put?: never;
         /**
-         * Tambahkan Komentar atau Balasan pada Postingan + Pra-skrining AI-2 (Stub v2.0)
+         * Tambahkan Komentar atau Balasan pada Postingan + Pra-skrining AI-2 (US-20)
          * @description Membuat komentar/balasan tingkat-1 dengan klasifikasi moderasi AI-2 dan badge peran resmi.
          */
         post: operations["create_post_comment_api_v1_posts__id__comments_post"];
@@ -442,7 +442,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Ambil Daftar Balasan Komentar Tingkat-1 (Stub v2.0)
+         * Ambil Daftar Balasan Komentar Tingkat-1 (US-20)
          * @description Daftar balasan komentar untuk satu komentar induk (maksimal kedalaman 1 tingkat).
          */
         get: operations["get_comment_replies_api_v1_comments__comment_id__replies_get"];
@@ -465,15 +465,15 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Hapus Komentar Mandiri dengan Tombstone (Stub v2.0)
+         * Hapus Komentar Mandiri dengan Tombstone (US-20)
          * @description Soft-delete komentar milik sendiri dengan menjaga keterbacaan balasan (tombstone).
          */
         delete: operations["delete_comment_api_v1_comments__comment_id__delete"];
         options?: never;
         head?: never;
         /**
-         * Edit Komentar Sendiri (Stub v2.0)
-         * @description Memperbarui isi komentar oleh pemilik asli.
+         * Edit Komentar Sendiri (US-20)
+         * @description Memperbarui isi komentar oleh pemilik asli dengan evaluasi ulang AI-2.
          */
         patch: operations["update_comment_api_v1_comments__comment_id__patch"];
         trace?: never;
@@ -488,7 +488,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Takedown Komentar oleh Kaprodi/Admin (Stub v2.0)
+         * Takedown Komentar oleh Kaprodi/Admin (US-21)
          * @description Menonaktifkan komentar melanggar (soft-delete staf) dengan yurisdiksi prodi & log audit.
          */
         post: operations["takedown_comment_api_v1_comments__comment_id__takedown_post"];
@@ -594,7 +594,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Daftar Percakapan DM Hybrid (Keyset Cursor Stub v2.0)
+         * Daftar Percakapan DM Hybrid (Keyset Cursor US-22)
          * @description Mengambil inbox DM mahasiswa dengan paginasi keyset dan unread count agregat.
          */
         get: operations["list_conversations_api_v1_conversations_get"];
@@ -616,7 +616,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Mulai DM atau Kirim 1 Pesan Permintaan Kolaborasi (Stub v2.0)
+         * Mulai DM atau Kirim 1 Pesan Permintaan Kolaborasi (US-22)
          * @description Membuka percakapan DM Hybrid (langsung aktif bila berteman; 1 pesan pembuka bila non-teman).
          */
         post: operations["start_direct_conversation_api_v1_conversations_direct_post"];
@@ -634,13 +634,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Ambil Riwayat Pesan Percakapan (Stub v2.0)
+         * Ambil Riwayat Pesan Percakapan (US-22)
          * @description Mengambil riwayat pesan dalam percakapan dengan masking status silent-decline dan blokir netral.
          */
         get: operations["list_conversation_messages_api_v1_conversations__conversation_id__messages_get"];
         put?: never;
         /**
-         * Kirim Pesan Idempoten ke Percakapan Aktif (Stub v2.0)
+         * Kirim Pesan Idempoten ke Percakapan Aktif (US-22)
          * @description Mengirim pesan baru pada percakapan aktif (dilindungi client_message_id dan validasi lampiran).
          */
         post: operations["send_conversation_message_api_v1_conversations__conversation_id__messages_post"];
@@ -660,7 +660,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Tandai Pesan Terbaca sampai ID Tertentu (Stub v2.0)
+         * Tandai Pesan Terbaca sampai ID Tertentu (US-22)
          * @description Memperbarui pointer last_read_message_id secara monotonik naik.
          */
         post: operations["mark_conversation_read_api_v1_conversations__conversation_id__read_post"];
@@ -680,7 +680,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Terima Permintaan Pesan Kolaborasi (Stub v2.0)
+         * Terima Permintaan Pesan Kolaborasi (US-22)
          * @description Penerima menyetujui permintaan DM non-teman sehingga status naik menjadi 'aktif'.
          */
         post: operations["accept_conversation_request_api_v1_conversations__conversation_id__accept_post"];
@@ -700,7 +700,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Tolak Permintaan Pesan secara Senyap + Cooldown 24 Jam (Stub v2.0)
+         * Tolak Permintaan Pesan secara Senyap + Cooldown 24 Jam (US-22)
          * @description Menolak permintaan DM secara senyap (mengaktifkan cooldown 24 jam sebelum pengirim mencoba ulang).
          */
         post: operations["decline_conversation_request_api_v1_conversations__conversation_id__decline_post"];
@@ -718,7 +718,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Daftar Profil Tersimpan Privat (Stub v2.0)
+         * Daftar Profil Tersimpan Privat (US-24)
          * @description Mengambil daftar bookmark profil privat milik pengguna aktif (terfilter exclude_hidden).
          */
         get: operations["list_bookmarks_api_v1_bookmarks_get"];
@@ -739,13 +739,13 @@ export interface paths {
         };
         get?: never;
         /**
-         * Simpan / Perbarui Bookmark Profil Privat Idempoten (Stub v2.0)
+         * Simpan / Perbarui Bookmark Profil Privat Idempoten (US-24)
          * @description Menyimpan atau memperbarui catatan bookmark profil secara privat (tanpa notifikasi).
          */
         put: operations["upsert_bookmark_api_v1_bookmarks__target_id__put"];
         post?: never;
         /**
-         * Hapus Bookmark Profil Privat Idempoten (Stub v2.0)
+         * Hapus Bookmark Profil Privat Idempoten (US-24)
          * @description Menghapus bookmark profil secara idempoten.
          */
         delete: operations["delete_bookmark_api_v1_bookmarks__target_id__delete"];
@@ -969,7 +969,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Verifikasi Kode Transkrip SKPI Resmi (Stub v2.0)
+         * Verifikasi Kode Transkrip SKPI Resmi (US-25)
          * @description Memverifikasi keaslian kode transkrip SKPI dari tabel skpi_transcripts.
          */
         get: operations["verify_skpi_transcript_code_api_v1_skpi_transcripts_verify__code__get"];
@@ -1134,8 +1134,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Antrean Komentar AI Triage & Dilaporkan (Kaprodi Se-Prodi & Admin Stub v2.0)
-         * @description Mengambil antrean komentar berisiko berdasarkan yurisdiksi prodi penulis komentar (+ read-only lintas prodi).
+         * Antrean Komentar AI Triage & Dilaporkan (Kaprodi Se-Prodi & Admin US-21)
+         * @description Mengambil antrean komentar berisiko:
+         *     - Admin: semua komentar berisiko lintas prodi (termasuk jurusan kosong/tanpa Kaprodi).
+         *     - Kaprodi: komentar mahasiswa prodinya (can_decide=True) + komentar lintas prodi
+         *       di atas postingan milik mahasiswa prodinya secara read-only (can_decide=False).
          */
         get: operations["get_comment_moderation_queue_api_v1_moderation_comments_queue_get"];
         put?: never;
@@ -1156,7 +1159,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Keputusan Moderasi Komentar oleh Kaprodi/Admin (Stub v2.0)
+         * Keputusan Moderasi Komentar oleh Kaprodi/Admin (US-21)
          * @description Menerapkan keputusan moderasi manusia (setujui/tolak/minta_revisi/hapus_konten) pada komentar.
          */
         post: operations["submit_comment_moderation_decision_api_v1_moderation_comments__comment_id__decision_post"];
@@ -1173,10 +1176,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Daftar Antrean Laporan Pelanggaran (Kaprodi Se-Prodi & Admin) */
+        /** Daftar Antrean Laporan Pelanggaran Polimorfik (Kaprodi Se-Prodi & Admin) */
         get: operations["get_reports_api_v1_reports_get"];
         put?: never;
-        /** Laporkan Postingan Melanggar (Mahasiswa) */
+        /** Laporkan Postingan, Komentar, atau Pesan DM Melanggar (US-11 / US-23) */
         post: operations["create_report_api_v1_reports_post"];
         delete?: never;
         options?: never;
@@ -1197,7 +1200,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Tindak Lanjut Laporan Individu (Kaprodi Se-Prodi & Admin) */
+        /** Tindak Lanjut Laporan Individu (Post, Komentar, atau Pesan DM) */
         patch: operations["update_report_action_api_v1_reports__id__patch"];
         trace?: never;
     };
@@ -6580,6 +6583,8 @@ export interface operations {
                 status?: ("baru" | "diproses" | "selesai" | "diabaikan") | null;
                 /** @description Filter berdasarkan kategori pelanggaran */
                 kategori?: string | null;
+                /** @description Filter jenis target laporan */
+                target_type?: ("post" | "comment" | "message") | null;
                 /** @description Jumlah data per halaman (maksimal 50) */
                 limit?: number;
                 /** @description Offset pagination */

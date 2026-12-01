@@ -15,6 +15,7 @@ from app.schemas.friendship import (
     UserBlockResponse,
 )
 from app.services.friendship import acquire_social_pair_lock
+from app.services.ws_hub import notify_block_conversation_unavailable
 
 router = APIRouter()
 
@@ -93,6 +94,7 @@ def block_user(
 
     db.commit()
     db.refresh(new_block)
+    notify_block_conversation_unavailable(db, blocker_id, blocked_id)
     return new_block
 
 

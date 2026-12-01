@@ -398,7 +398,7 @@
         "tags": [
           "Users & Profiles (M04)"
         ],
-        "summary": "Pratinjau Transkrip SKPI Resmi Khusus Item Terverifikasi (Stub v2.0)",
+        "summary": "Pratinjau Transkrip SKPI Resmi Khusus Item Terverifikasi (US-25)",
         "description": "Mengambil pratinjau transkrip SKPI resmi & status kelayakan unduh PDF (Pemilik, Kaprodi se-prodi, Admin).",
         "operationId": "get_skpi_transcript_preview_api_v1_users__id__skpi_transcript_preview_get",
         "security": [
@@ -438,8 +438,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/users/{id}/skpi-transcript.pdf": {
@@ -447,7 +446,7 @@
         "tags": [
           "Users & Profiles (M04)"
         ],
-        "summary": "Unduh Berkas PDF Transkrip SKPI Resmi (Stub v2.0)",
+        "summary": "Unduh Berkas PDF Transkrip SKPI Resmi (US-25)",
         "description": "Menghasilkan dan mengunduh PDF Transkrip SKPI resmi dengan kode verifikasi & Cache-Control: no-store.",
         "operationId": "download_skpi_transcript_pdf_api_v1_users__id__skpi_transcript_pdf_get",
         "security": [
@@ -488,8 +487,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/skills": {
@@ -1155,7 +1153,7 @@
         "tags": [
           "Posts & Feed (M05)"
         ],
-        "summary": "Berikan Apresiasi Like pada Postingan secara Idempoten (Stub v2.0)",
+        "summary": "Berikan Apresiasi Like pada Postingan secara Idempoten (US-19)",
         "description": "Menambahkan apresiasi like pada postingan yang tayang (idempoten; Mahasiswa, Kaprodi, Admin).",
         "operationId": "like_post_api_v1_posts__id__like_put",
         "security": [
@@ -1195,14 +1193,13 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       },
       "delete": {
         "tags": [
           "Posts & Feed (M05)"
         ],
-        "summary": "Batalkan Apresiasi Like pada Postingan secara Idempoten (Stub v2.0)",
+        "summary": "Batalkan Apresiasi Like pada Postingan secara Idempoten (US-19)",
         "description": "Menghapus apresiasi like pengguna aktif pada postingan secara idempoten.",
         "operationId": "unlike_post_api_v1_posts__id__like_delete",
         "security": [
@@ -1242,8 +1239,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/posts/{id}/likes": {
@@ -1251,7 +1247,7 @@
         "tags": [
           "Posts & Feed (M05)"
         ],
-        "summary": "Daftar Sivitas yang Memberi Like pada Postingan (Stub v2.0)",
+        "summary": "Daftar Sivitas yang Memberi Like pada Postingan (US-19)",
         "description": "Mengambil daftar pemberi like pada postingan (terfilter exclude_hidden).",
         "operationId": "list_post_likes_api_v1_posts__id__likes_get",
         "security": [
@@ -1314,8 +1310,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/posts/{id}/comments": {
@@ -1323,7 +1318,7 @@
         "tags": [
           "Posts & Feed (M05)"
         ],
-        "summary": "Daftar Komentar & Preview Balasan pada Postingan (Stub v2.0)",
+        "summary": "Daftar Komentar & Preview Balasan pada Postingan (US-20)",
         "description": "Mengambil utas komentar tingkat-0 beserta maksimal 3 pratinjau balasan dan status tombstone anonim.",
         "operationId": "list_post_comments_api_v1_posts__id__comments_get",
         "security": [
@@ -1407,14 +1402,13 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       },
       "post": {
         "tags": [
           "Posts & Feed (M05)"
         ],
-        "summary": "Tambahkan Komentar atau Balasan pada Postingan + Pra-skrining AI-2 (Stub v2.0)",
+        "summary": "Tambahkan Komentar atau Balasan pada Postingan + Pra-skrining AI-2 (US-20)",
         "description": "Membuat komentar/balasan tingkat-1 dengan klasifikasi moderasi AI-2 dan badge peran resmi.",
         "operationId": "create_post_comment_api_v1_posts__id__comments_post",
         "security": [
@@ -1464,8 +1458,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/comments/{comment_id}/replies": {
@@ -1473,7 +1466,7 @@
         "tags": [
           "Comments & Replies (v2.0)"
         ],
-        "summary": "Ambil Daftar Balasan Komentar Tingkat-1 (Stub v2.0)",
+        "summary": "Ambil Daftar Balasan Komentar Tingkat-1 (US-20)",
         "description": "Daftar balasan komentar untuk satu komentar induk (maksimal kedalaman 1 tingkat).",
         "operationId": "get_comment_replies_api_v1_comments__comment_id__replies_get",
         "security": [
@@ -1543,8 +1536,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/comments/{comment_id}": {
@@ -1552,8 +1544,8 @@
         "tags": [
           "Comments & Replies (v2.0)"
         ],
-        "summary": "Edit Komentar Sendiri (Stub v2.0)",
-        "description": "Memperbarui isi komentar oleh pemilik asli.",
+        "summary": "Edit Komentar Sendiri (US-20)",
+        "description": "Memperbarui isi komentar oleh pemilik asli dengan evaluasi ulang AI-2.",
         "operationId": "update_comment_api_v1_comments__comment_id__patch",
         "security": [
           {
@@ -1602,14 +1594,13 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       },
       "delete": {
         "tags": [
           "Comments & Replies (v2.0)"
         ],
-        "summary": "Hapus Komentar Mandiri dengan Tombstone (Stub v2.0)",
+        "summary": "Hapus Komentar Mandiri dengan Tombstone (US-20)",
         "description": "Soft-delete komentar milik sendiri dengan menjaga keterbacaan balasan (tombstone).",
         "operationId": "delete_comment_api_v1_comments__comment_id__delete",
         "security": [
@@ -1647,8 +1638,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/comments/{comment_id}/takedown": {
@@ -1656,7 +1646,7 @@
         "tags": [
           "Comments & Replies (v2.0)"
         ],
-        "summary": "Takedown Komentar oleh Kaprodi/Admin (Stub v2.0)",
+        "summary": "Takedown Komentar oleh Kaprodi/Admin (US-21)",
         "description": "Menonaktifkan komentar melanggar (soft-delete staf) dengan yurisdiksi prodi & log audit.",
         "operationId": "takedown_comment_api_v1_comments__comment_id__takedown_post",
         "security": [
@@ -1706,8 +1696,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/friendships": {
@@ -2170,7 +2159,7 @@
         "tags": [
           "Direct Messages (v2.0)"
         ],
-        "summary": "Daftar Percakapan DM Hybrid (Keyset Cursor Stub v2.0)",
+        "summary": "Daftar Percakapan DM Hybrid (Keyset Cursor US-22)",
         "description": "Mengambil inbox DM mahasiswa dengan paginasi keyset dan unread count agregat.",
         "operationId": "list_conversations_api_v1_conversations_get",
         "security": [
@@ -2246,8 +2235,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/conversations/direct": {
@@ -2255,7 +2243,7 @@
         "tags": [
           "Direct Messages (v2.0)"
         ],
-        "summary": "Mulai DM atau Kirim 1 Pesan Permintaan Kolaborasi (Stub v2.0)",
+        "summary": "Mulai DM atau Kirim 1 Pesan Permintaan Kolaborasi (US-22)",
         "description": "Membuka percakapan DM Hybrid (langsung aktif bila berteman; 1 pesan pembuka bila non-teman).",
         "operationId": "start_direct_conversation_api_v1_conversations_direct_post",
         "requestBody": {
@@ -2294,8 +2282,7 @@
           {
             "HTTPBearer": []
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/conversations/{conversation_id}/messages": {
@@ -2303,7 +2290,7 @@
         "tags": [
           "Direct Messages (v2.0)"
         ],
-        "summary": "Ambil Riwayat Pesan Percakapan (Stub v2.0)",
+        "summary": "Ambil Riwayat Pesan Percakapan (US-22)",
         "description": "Mengambil riwayat pesan dalam percakapan dengan masking status silent-decline dan blokir netral.",
         "operationId": "list_conversation_messages_api_v1_conversations__conversation_id__messages_get",
         "security": [
@@ -2373,14 +2360,13 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       },
       "post": {
         "tags": [
           "Direct Messages (v2.0)"
         ],
-        "summary": "Kirim Pesan Idempoten ke Percakapan Aktif (Stub v2.0)",
+        "summary": "Kirim Pesan Idempoten ke Percakapan Aktif (US-22)",
         "description": "Mengirim pesan baru pada percakapan aktif (dilindungi client_message_id dan validasi lampiran).",
         "operationId": "send_conversation_message_api_v1_conversations__conversation_id__messages_post",
         "security": [
@@ -2430,8 +2416,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/conversations/{conversation_id}/read": {
@@ -2439,7 +2424,7 @@
         "tags": [
           "Direct Messages (v2.0)"
         ],
-        "summary": "Tandai Pesan Terbaca sampai ID Tertentu (Stub v2.0)",
+        "summary": "Tandai Pesan Terbaca sampai ID Tertentu (US-22)",
         "description": "Memperbarui pointer last_read_message_id secara monotonik naik.",
         "operationId": "mark_conversation_read_api_v1_conversations__conversation_id__read_post",
         "security": [
@@ -2489,8 +2474,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/conversations/{conversation_id}/accept": {
@@ -2498,7 +2482,7 @@
         "tags": [
           "Direct Messages (v2.0)"
         ],
-        "summary": "Terima Permintaan Pesan Kolaborasi (Stub v2.0)",
+        "summary": "Terima Permintaan Pesan Kolaborasi (US-22)",
         "description": "Penerima menyetujui permintaan DM non-teman sehingga status naik menjadi 'aktif'.",
         "operationId": "accept_conversation_request_api_v1_conversations__conversation_id__accept_post",
         "security": [
@@ -2538,8 +2522,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/conversations/{conversation_id}/decline": {
@@ -2547,7 +2530,7 @@
         "tags": [
           "Direct Messages (v2.0)"
         ],
-        "summary": "Tolak Permintaan Pesan secara Senyap + Cooldown 24 Jam (Stub v2.0)",
+        "summary": "Tolak Permintaan Pesan secara Senyap + Cooldown 24 Jam (US-22)",
         "description": "Menolak permintaan DM secara senyap (mengaktifkan cooldown 24 jam sebelum pengirim mencoba ulang).",
         "operationId": "decline_conversation_request_api_v1_conversations__conversation_id__decline_post",
         "security": [
@@ -2587,8 +2570,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/bookmarks": {
@@ -2596,7 +2578,7 @@
         "tags": [
           "Bookmarks (v2.0)"
         ],
-        "summary": "Daftar Profil Tersimpan Privat (Stub v2.0)",
+        "summary": "Daftar Profil Tersimpan Privat (US-24)",
         "description": "Mengambil daftar bookmark profil privat milik pengguna aktif (terfilter exclude_hidden).",
         "operationId": "list_bookmarks_api_v1_bookmarks_get",
         "security": [
@@ -2669,8 +2651,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/bookmarks/{target_id}": {
@@ -2678,7 +2659,7 @@
         "tags": [
           "Bookmarks (v2.0)"
         ],
-        "summary": "Simpan / Perbarui Bookmark Profil Privat Idempoten (Stub v2.0)",
+        "summary": "Simpan / Perbarui Bookmark Profil Privat Idempoten (US-24)",
         "description": "Menyimpan atau memperbarui catatan bookmark profil secara privat (tanpa notifikasi).",
         "operationId": "upsert_bookmark_api_v1_bookmarks__target_id__put",
         "security": [
@@ -2728,14 +2709,13 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       },
       "delete": {
         "tags": [
           "Bookmarks (v2.0)"
         ],
-        "summary": "Hapus Bookmark Profil Privat Idempoten (Stub v2.0)",
+        "summary": "Hapus Bookmark Profil Privat Idempoten (US-24)",
         "description": "Menghapus bookmark profil secara idempoten.",
         "operationId": "delete_bookmark_api_v1_bookmarks__target_id__delete",
         "security": [
@@ -2775,8 +2755,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/portfolio/reviews": {
@@ -3712,7 +3691,7 @@
         "tags": [
           "SKPI Transcripts (v2.0)"
         ],
-        "summary": "Verifikasi Kode Transkrip SKPI Resmi (Stub v2.0)",
+        "summary": "Verifikasi Kode Transkrip SKPI Resmi (US-25)",
         "description": "Memverifikasi keaslian kode transkrip SKPI dari tabel skpi_transcripts.",
         "operationId": "verify_skpi_transcript_code_api_v1_skpi_transcripts_verify__code__get",
         "security": [
@@ -3752,8 +3731,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/recommendations/match": {
@@ -4085,8 +4063,8 @@
         "tags": [
           "AI Content Moderation (AI-2)"
         ],
-        "summary": "Antrean Komentar AI Triage & Dilaporkan (Kaprodi Se-Prodi & Admin Stub v2.0)",
-        "description": "Mengambil antrean komentar berisiko berdasarkan yurisdiksi prodi penulis komentar (+ read-only lintas prodi).",
+        "summary": "Antrean Komentar AI Triage & Dilaporkan (Kaprodi Se-Prodi & Admin US-21)",
+        "description": "Mengambil antrean komentar berisiko:\n- Admin: semua komentar berisiko lintas prodi (termasuk jurusan kosong/tanpa Kaprodi).\n- Kaprodi: komentar mahasiswa prodinya (can_decide=True) + komentar lintas prodi\n  di atas postingan milik mahasiswa prodinya secara read-only (can_decide=False).",
         "operationId": "get_comment_moderation_queue_api_v1_moderation_comments_queue_get",
         "responses": {
           "200": {
@@ -4108,8 +4086,7 @@
           {
             "HTTPBearer": []
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/moderation/comments/{comment_id}/decision": {
@@ -4117,7 +4094,7 @@
         "tags": [
           "AI Content Moderation (AI-2)"
         ],
-        "summary": "Keputusan Moderasi Komentar oleh Kaprodi/Admin (Stub v2.0)",
+        "summary": "Keputusan Moderasi Komentar oleh Kaprodi/Admin (US-21)",
         "description": "Menerapkan keputusan moderasi manusia (setujui/tolak/minta_revisi/hapus_konten) pada komentar.",
         "operationId": "submit_comment_moderation_decision_api_v1_moderation_comments__comment_id__decision_post",
         "security": [
@@ -4167,8 +4144,7 @@
               }
             }
           }
-        },
-        "x-stub": true
+        }
       }
     },
     "/api/v1/reports": {
@@ -4176,7 +4152,7 @@
         "tags": [
           "Reports & Moderation (M08)"
         ],
-        "summary": "Laporkan Postingan Melanggar (Mahasiswa)",
+        "summary": "Laporkan Postingan, Komentar, atau Pesan DM Melanggar (US-11 / US-23)",
         "operationId": "create_report_api_v1_reports_post",
         "security": [
           {
@@ -4220,7 +4196,7 @@
         "tags": [
           "Reports & Moderation (M08)"
         ],
-        "summary": "Daftar Antrean Laporan Pelanggaran (Kaprodi Se-Prodi & Admin)",
+        "summary": "Daftar Antrean Laporan Pelanggaran Polimorfik (Kaprodi Se-Prodi & Admin)",
         "operationId": "get_reports_api_v1_reports_get",
         "security": [
           {
@@ -4269,6 +4245,29 @@
               "title": "Kategori"
             },
             "description": "Filter berdasarkan kategori pelanggaran"
+          },
+          {
+            "name": "target_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "post",
+                    "comment",
+                    "message"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter jenis target laporan",
+              "title": "Target Type"
+            },
+            "description": "Filter jenis target laporan"
           },
           {
             "name": "limit",
@@ -4331,7 +4330,7 @@
         "tags": [
           "Reports & Moderation (M08)"
         ],
-        "summary": "Tindak Lanjut Laporan Individu (Kaprodi Se-Prodi & Admin)",
+        "summary": "Tindak Lanjut Laporan Individu (Post, Komentar, atau Pesan DM)",
         "operationId": "update_report_action_api_v1_reports__id__patch",
         "security": [
           {

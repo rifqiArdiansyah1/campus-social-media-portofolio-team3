@@ -24,6 +24,7 @@ from app.services.ai_engine.recommender import (
     get_recommender_engine,
 )
 from app.services.ai_engine.validator import validate_recommendation_output
+from app.services.collaboration import compute_collaboration_capabilities
 from app.services.visibility import exclude_hidden
 
 logger = logging.getLogger(__name__)
@@ -177,6 +178,29 @@ def _enrich_friendship_status(
         item.friendship_status = friendship_map.get(str(item.user_id), None)
 
 
+def _enrich_collaboration_capabilities(
+    db: Session,
+    viewer: User,
+    recommendations: List[RecommendationItem],
+    candidate_users: List[User],
+) -> None:
+    """Melengkapi item rekomendasi dengan flag bookmark & mode DM Hybrid."""
+    if not recommendations:
+        return
+    caps_map = compute_collaboration_capabilities(db, viewer, candidate_users)
+    for item in recommendations:
+        try:
+            cid = int(item.user_id)
+        except (ValueError, TypeError):
+            continue
+        caps = caps_map.get(cid, {})
+        item.is_bookmarked = caps.get("is_bookmarked", False)
+        item.bookmark_note = caps.get("bookmark_note")
+        item.can_bookmark = caps.get("can_bookmark", False)
+        item.can_message = caps.get("can_message", False)
+        item.message_mode = caps.get("message_mode", "forbidden")
+
+
 @router.post(
     "/match",
     response_model=RecommendationResponse,
@@ -271,11 +295,17 @@ async def get_collaborator_recommendations(
         is_fallback=is_fallback,
     )
 
-    # 5. Lengkapi status pertemanan untuk kandidat rekomendasi
+    # 5. Lengkapi status pertemanan & capability kolaborasi v2
     _enrich_friendship_status(
         db=db,
         seeker_id=current_user.user_id,
         recommendations=response.recommendations,
+    )
+    _enrich_collaboration_capabilities(
+        db=db,
+        viewer=current_user,
+        recommendations=response.recommendations,
+        candidate_users=db_candidates,
     )
 
     return response
@@ -396,11 +426,17 @@ async def get_recommendations_for_post(
         post_id=post.post_id,
     )
 
-    # Lengkapi status pertemanan untuk kandidat rekomendasi
+    # Lengkapi status pertemanan & capability kolaborasi v2
     _enrich_friendship_status(
         db=db,
         seeker_id=current_user.user_id,
         recommendations=response.recommendations,
+    )
+    _enrich_collaboration_capabilities(
+        db=db,
+        viewer=current_user,
+        recommendations=response.recommendations,
+        candidate_users=db_candidates,
     )
 
     return response

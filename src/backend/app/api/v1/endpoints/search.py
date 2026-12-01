@@ -26,6 +26,7 @@ from app.schemas.search import (
     SearchSkillItem,
     StudentSearchResult,
 )
+from app.services.collaboration import compute_collaboration_capabilities
 from app.services.storage import storage_service
 from app.services.visibility import exclude_hidden
 
@@ -153,6 +154,8 @@ def search_entities(
                 other_id = f.addressee_id if f.requester_id == current_user.user_id else f.requester_id
                 friendship_map[other_id] = f.status
 
+        collab_map = compute_collaboration_capabilities(db, current_user, users) if users else {}
+
         student_items = []
         for u in users:
             skills_list = []
@@ -168,6 +171,7 @@ def search_entities(
                         )
             is_self = (u.user_id == current_user.user_id)
             friendship_status = "self" if is_self else friendship_map.get(u.user_id)
+            caps = collab_map.get(int(u.user_id), {})
             student_items.append(
                 StudentSearchResult(
                     user_id=u.user_id,
@@ -181,6 +185,11 @@ def search_entities(
                     friendship_status=friendship_status,
                     is_self=is_self,
                     created_at=u.created_at,
+                    is_bookmarked=caps.get("is_bookmarked", False),
+                    bookmark_note=caps.get("bookmark_note"),
+                    can_bookmark=caps.get("can_bookmark", False),
+                    can_message=caps.get("can_message", False),
+                    message_mode=caps.get("message_mode", "forbidden"),
                 )
             )
 

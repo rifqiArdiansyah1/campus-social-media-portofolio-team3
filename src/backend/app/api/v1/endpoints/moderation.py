@@ -1,13 +1,14 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, status
-from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy import func, or_
+from sqlalchemy.orm import Session, aliased, joinedload, selectinload
 
 from app.core.database import get_db
-from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, NotImplementedStubError
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.core.security import apply_moderation_scope, can_moderate, require_roles
-from app.models.entities import ModerationRecord, Post, Report, User
+from app.models.entities import ModerationRecord, Post, PostComment, Report, User
 from app.schemas.comment import (
     CommentDecisionRequest,
     CommentDecisionResponse,
@@ -21,6 +22,7 @@ from app.schemas.moderation import (
     ModerationSummaryResponse,
 )
 from app.services.ai_engine.moderator import moderator_engine
+from app.services.comments import notify_published_comment, soft_delete_comment
 from app.services.notification import create_notification
 from app.services.queue_counts import get_staff_queue_counts
 from app.services.storage import storage_service
@@ -335,22 +337,129 @@ def get_moderation_summary(
 @router.get(
     "/comments/queue",
     response_model=List[CommentModerationQueueItemResponse],
-    summary="Antrean Komentar AI Triage & Dilaporkan (Kaprodi Se-Prodi & Admin Stub v2.0)",
-    openapi_extra={"x-stub": True},
+    summary="Antrean Komentar AI Triage & Dilaporkan (Kaprodi Se-Prodi & Admin US-21)",
 )
 def get_comment_moderation_queue(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("moderator", "admin")),
 ):
-    """Mengambil antrean komentar berisiko berdasarkan yurisdiksi prodi penulis komentar (+ read-only lintas prodi)."""
-    raise NotImplementedStubError("GET /moderation/comments/queue")
+    """
+    Mengambil antrean komentar berisiko:
+    - Admin: semua komentar berisiko lintas prodi (termasuk jurusan kosong/tanpa Kaprodi).
+    - Kaprodi: komentar mahasiswa prodinya (can_decide=True) + komentar lintas prodi
+      di atas postingan milik mahasiswa prodinya secara read-only (can_decide=False).
+    """
+    if current_user.role == "moderator" and not current_user.jurusan:
+        return []
+
+    comment_author = aliased(User)
+    post_author = aliased(User)
+
+    query = (
+        db.query(PostComment)
+        .join(comment_author, PostComment.user_id == comment_author.user_id)
+        .join(Post, PostComment.post_id == Post.post_id)
+        .join(post_author, Post.user_id == post_author.user_id)
+        .options(
+            joinedload(PostComment.user),
+            joinedload(PostComment.post).joinedload(Post.user),
+            selectinload(PostComment.moderation_records),
+            selectinload(PostComment.reports),
+        )
+        .filter(
+            PostComment.is_deleted == False,  # noqa: E712
+            PostComment.status.in_(["menunggu_review", "direview"]),
+            Post.is_deleted == False,  # noqa: E712
+        )
+    )
+
+    if current_user.role == "moderator":
+        norm_kaprodi = current_user.jurusan.strip().lower()
+        query = query.filter(
+            or_(
+                func.lower(func.trim(comment_author.jurusan)) == norm_kaprodi,
+                func.lower(func.trim(post_author.jurusan)) == norm_kaprodi,
+            )
+        )
+
+    comments = query.all()
+    parent_ids = [int(c.parent_comment_id) for c in comments if c.parent_comment_id is not None]
+    parent_map = {}
+    if parent_ids:
+        parents = (
+            db.query(PostComment)
+            .filter(PostComment.comment_id.in_(list(set(parent_ids))))
+            .all()
+        )
+        parent_map = {int(p.comment_id): p for p in parents}
+
+    def sort_key(c: PostComment):
+        latest_mod = (
+            sorted(c.moderation_records, key=lambda r: r.created_at, reverse=True)[0]
+            if c.moderation_records
+            else None
+        )
+        label = latest_mod.label_ai if latest_mod else None
+        if label == "berpotensi_melanggar":
+            priority = 0
+        elif label == "perlu_review" or c.status == "direview":
+            priority = 1
+        else:
+            priority = 2
+        return (priority, c.created_at)
+
+    results = []
+    for c in sorted(comments, key=sort_key):
+        latest_mod = (
+            sorted(c.moderation_records, key=lambda r: r.created_at, reverse=True)[0]
+            if c.moderation_records
+            else None
+        )
+        active_reports = [r for r in c.reports if r.status in ("baru", "diproses")]
+        kategori_laporan = list(dict.fromkeys(r.kategori_laporan for r in active_reports))
+
+        c_jurusan = c.user.jurusan if c.user else None
+        author_is_staff = c.user.role in ("moderator", "admin") if c.user else False
+        is_same_prodi = can_moderate(current_user, c_jurusan)
+        can_decide = is_same_prodi and (current_user.role == "admin" or not author_is_staff)
+        forwarded_dept = (
+            None
+            if is_same_prodi
+            else (c_jurusan if c_jurusan else "Admin Kemahasiswaan")
+        )
+        parent_obj = parent_map.get(int(c.parent_comment_id)) if c.parent_comment_id else None
+
+        results.append(
+            CommentModerationQueueItemResponse(
+                comment_id=c.comment_id,
+                post_id=c.post_id,
+                parent_comment_id=c.parent_comment_id,
+                user_id=c.user_id,
+                author_name=c.user.nama if c.user else "Anonim",
+                author_jurusan=c_jurusan,
+                post_excerpt=c.post.isi[:120] if c.post else None,
+                parent_comment_excerpt=parent_obj.isi[:120] if parent_obj else None,
+                isi=c.isi,
+                status=c.status,
+                created_at=c.created_at,
+                label_ai=latest_mod.label_ai if latest_mod else None,
+                kategori_ai=latest_mod.kategori_ai if latest_mod else None,
+                confidence=latest_mod.confidence if latest_mod else None,
+                penjelasan_ai=latest_mod.penjelasan_ai if latest_mod else None,
+                jumlah_laporan_aktif=len(active_reports),
+                kategori_laporan=kategori_laporan,
+                can_decide=can_decide,
+                forwarded_to_department=forwarded_dept,
+            )
+        )
+
+    return results
 
 
 @router.post(
     "/comments/{comment_id}/decision",
     response_model=CommentDecisionResponse,
-    summary="Keputusan Moderasi Komentar oleh Kaprodi/Admin (Stub v2.0)",
-    openapi_extra={"x-stub": True},
+    summary="Keputusan Moderasi Komentar oleh Kaprodi/Admin (US-21)",
 )
 def submit_comment_moderation_decision(
     comment_id: int,
@@ -359,4 +468,162 @@ def submit_comment_moderation_decision(
     current_user: User = Depends(require_roles("moderator", "admin")),
 ):
     """Menerapkan keputusan moderasi manusia (setujui/tolak/minta_revisi/hapus_konten) pada komentar."""
-    raise NotImplementedStubError("POST /moderation/comments/{comment_id}/decision")
+    comment = (
+        db.query(PostComment)
+        .options(
+            joinedload(PostComment.user),
+            joinedload(PostComment.post),
+        )
+        .filter(PostComment.comment_id == comment_id)
+        .with_for_update(of=PostComment)
+        .first()
+    )
+    if not comment or comment.is_deleted or not comment.post or comment.post.is_deleted:
+        raise NotFoundError(code="COMMENT_NOT_FOUND", detail="Komentar tidak ditemukan atau sudah dihapus.")
+
+    author_jurusan = comment.user.jurusan if comment.user else None
+    if not can_moderate(current_user, author_jurusan):
+        raise ForbiddenError(
+            code="FORBIDDEN_MODERATION",
+            detail="Anda tidak memiliki izin memoderasi komentar dari program studi ini.",
+        )
+
+    if comment.user and comment.user.role in ("moderator", "admin") and current_user.role != "admin":
+        raise ForbiddenError(
+            code="CANNOT_MODERATE_STAFF",
+            detail="Hanya Administrator Kampus yang berwenang memutuskan moderasi komentar staf/dosen.",
+        )
+
+    if payload.keputusan == "hapus_konten":
+        soft_delete_comment(
+            db=db,
+            comment=comment,
+            actor=current_user,
+            alasan_hapus=payload.catatan or "Melanggar pedoman komunitas",
+            is_staff_takedown=True,
+        )
+        return CommentDecisionResponse(
+            message="Komentar berhasil di-takedown oleh tim moderasi.",
+            comment_id=comment.comment_id,
+            post_id=comment.post_id,
+            status="dihapus",
+        )
+
+    if comment.status not in ("menunggu_review", "direview"):
+        raise ConflictError(
+            code="ALREADY_REVIEWED",
+            detail="Komentar telah ditinjau atau diputuskan oleh peninjau lain.",
+        )
+
+    mod_rec = (
+        db.query(ModerationRecord)
+        .filter(
+            ModerationRecord.target_type == "comment",
+            ModerationRecord.comment_id == comment.comment_id,
+            ModerationRecord.keputusan_admin.is_(None),
+            ModerationRecord.keputusan_moderator.is_(None),
+        )
+        .order_by(ModerationRecord.created_at.desc())
+        .with_for_update()
+        .first()
+    )
+    now = datetime.now(timezone.utc)
+    if not mod_rec:
+        mod_rec = ModerationRecord(
+            target_type="comment",
+            post_id=None,
+            comment_id=comment.comment_id,
+            content_snapshot=comment.isi,
+        )
+        db.add(mod_rec)
+
+    mod_rec.decided_at = now
+    if current_user.role == "admin":
+        mod_rec.admin_id = current_user.user_id
+        mod_rec.keputusan_admin = payload.keputusan
+        mod_rec.catatan_admin = payload.catatan
+    else:
+        mod_rec.moderator_id = current_user.user_id
+        mod_rec.keputusan_moderator = payload.keputusan
+        mod_rec.catatan_moderator = payload.catatan
+
+    active_reports = (
+        db.query(Report)
+        .filter(Report.comment_id == comment.comment_id, Report.status.in_(["baru", "diproses"]))
+        .all()
+    )
+
+    if payload.keputusan == "setujui":
+        comment.status = "tayang"
+        for r in active_reports:
+            r.status = "diabaikan"
+            r.tindakan_diambil = "laporan_ditolak"
+            r.resolved_at = now
+            r.ditinjau_oleh = current_user.user_id
+            create_notification(
+                db=db,
+                user_id=r.pelapor_id,
+                jenis="laporan_diabaikan",
+                judul="Laporan Komentar Selesai Ditinjau",
+                isi="Laporan Anda terhadap sebuah komentar telah ditinjau oleh tim moderasi kampus.",
+                ref_type="report",
+                ref_id=r.report_id,
+            )
+        create_notification(
+            db=db,
+            user_id=comment.user_id,
+            jenis="komentar_disetujui",
+            judul="Komentar Disetujui",
+            isi="Komentar Anda telah ditinjau dan disetujui tayang oleh tim moderasi kampus.",
+            tautan=f"/posts/{comment.post_id}",
+            ref_type="comment",
+            ref_id=comment.comment_id,
+        )
+        if comment.user:
+            parent_comment = (
+                db.query(PostComment).filter(PostComment.comment_id == comment.parent_comment_id).first()
+                if comment.parent_comment_id
+                else None
+            )
+            notify_published_comment(
+                db=db,
+                comment=comment,
+                post=comment.post,
+                actor=comment.user,
+                parent_comment=parent_comment,
+            )
+    else:
+        comment.status = "ditolak" if payload.keputusan == "tolak" else "revisi"
+        for r in active_reports:
+            r.status = "selesai"
+            r.tindakan_diambil = "peringatan"
+            r.resolved_at = now
+            r.ditinjau_oleh = current_user.user_id
+            create_notification(
+                db=db,
+                user_id=r.pelapor_id,
+                jenis="laporan_selesai",
+                judul="Laporan Komentar Selesai Ditinjau",
+                isi="Laporan Anda terhadap sebuah komentar telah ditindaklanjuti oleh tim moderasi kampus.",
+                ref_type="report",
+                ref_id=r.report_id,
+            )
+        create_notification(
+            db=db,
+            user_id=comment.user_id,
+            jenis="komentar_ditolak",
+            judul="Komentar Perlu Perbaikan / Ditolak" if payload.keputusan == "minta_revisi" else "Komentar Ditolak",
+            isi=f"Komentar Anda ditinjau oleh tim moderasi kampus: {payload.catatan}",
+            tautan=f"/posts/{comment.post_id}",
+            ref_type="comment",
+            ref_id=comment.comment_id,
+        )
+
+    db.commit()
+    db.refresh(comment)
+    return CommentDecisionResponse(
+        message=f"Keputusan moderasi komentar '{payload.keputusan}' berhasil disimpan.",
+        comment_id=comment.comment_id,
+        post_id=comment.post_id,
+        status=comment.status,
+    )

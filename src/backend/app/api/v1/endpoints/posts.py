@@ -9,7 +9,8 @@ from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import and_, false, func, or_
-from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.orm import Session, aliased, joinedload, selectinload
 
 from app.core.config import settings
 from app.core.database import get_db
@@ -18,16 +19,29 @@ from app.core.exceptions import (
     ForbiddenError,
     InvalidInputError,
     NotFoundError,
-    NotImplementedStubError,
 )
 from app.core.security import can_moderate, get_current_user
-from app.models.entities import Friendship, ModerationRecord, Post, PostSkill, Report, Skill, User
+from app.models.entities import (
+    Friendship,
+    ModerationRecord,
+    Post,
+    PostComment,
+    PostLike,
+    PostSkill,
+    Report,
+    Skill,
+    User,
+)
 from app.schemas.comment import (
     CommentCreateRequest,
     CommentDetailResponse,
     CommentThreadResponse,
 )
-from app.schemas.like import PostLikerListResponse, PostLikeStatusResponse
+from app.schemas.like import (
+    PostLikerItemResponse,
+    PostLikerListResponse,
+    PostLikeStatusResponse,
+)
 from app.schemas.post import (
     PostAuthorResponse,
     PostCreate,
@@ -39,9 +53,22 @@ from app.schemas.post import (
     PostUpdate,
 )
 from app.services.ai_engine.moderator import ContentModerator, get_moderator_engine
-from app.services.notification import create_notification
+from app.services.collaboration import batch_post_social_stats
+from app.services.comments import (
+    decode_comment_cursor,
+    encode_comment_cursor,
+    execute_comment_ai_prescreening,
+    format_comment_detail,
+    notify_published_comment,
+)
+from app.services.notification import create_notification, upsert_like_notification
 from app.services.storage import storage_service
-from app.services.visibility import exclude_hidden, is_target_blocking_viewer, is_viewer_blocking_target
+from app.services.visibility import (
+    exclude_hidden,
+    is_target_blocking_viewer,
+    is_viewer_blocking_target,
+    is_visible,
+)
 
 logger = logging.getLogger("campusfolio.posts")
 router = APIRouter()
@@ -127,7 +154,12 @@ def build_image_public_url(path: Optional[str]) -> Optional[str]:
     return storage_service.get_public_url(settings.POST_IMAGES_BUCKET, path)
 
 
-def format_post_detail(post: Post, current_user: User) -> PostDetailResponse:
+def format_post_detail(
+    post: Post,
+    current_user: User,
+    social_stats: Optional[dict] = None,
+    is_author_blocked: bool = False,
+) -> PostDetailResponse:
     """
     Formats a Post model into PostDetailResponse.
     Implements status masking and moderation notes privacy protection.
@@ -172,6 +204,7 @@ def format_post_detail(post: Post, current_user: User) -> PostDetailResponse:
     can_message_author = (
         (not is_owner)
         and (not post.is_deleted)
+        and (not is_author_blocked)
         and (current_user.role == "mahasiswa")
         and (not author_is_staff)
     )
@@ -196,6 +229,7 @@ def format_post_detail(post: Post, current_user: User) -> PostDetailResponse:
         if ps.skill is not None
     ]
 
+    stats = social_stats or {}
     return PostDetailResponse(
         post_id=post.post_id,
         user_id=post.user_id,
@@ -213,9 +247,9 @@ def format_post_detail(post: Post, current_user: User) -> PostDetailResponse:
         can_report=can_report,
         can_edit=can_edit,
         reported_by_me=has_active_report,
-        likes_count=0,
-        comments_count=0,
-        is_liked=False,
+        likes_count=stats.get("likes_count", 0),
+        comments_count=stats.get("comments_count", 0),
+        is_liked=stats.get("is_liked", False),
         can_like=can_like,
         can_comment=can_comment,
         can_message_author=can_message_author,
@@ -405,7 +439,13 @@ def get_my_posts(
         last_item = items_to_return[-1]
         next_cursor = encode_cursor(last_item.created_at, last_item.post_id)
 
-    formatted_items = [format_post_detail(p, current_user) for p in items_to_return]
+    stats_map = batch_post_social_stats(
+        db, current_user.user_id, [p.post_id for p in items_to_return]
+    )
+    formatted_items = [
+        format_post_detail(p, current_user, social_stats=stats_map.get(p.post_id))
+        for p in items_to_return
+    ]
 
     return PostFeedResponse(
         items=formatted_items,
@@ -501,13 +541,65 @@ def get_posts_feed(
         last_item = items_to_return[-1]
         next_cursor = encode_cursor(last_item.created_at, last_item.post_id)
 
-    formatted_items = [format_post_detail(p, current_user) for p in items_to_return]
+    stats_map = batch_post_social_stats(
+        db, current_user.user_id, [p.post_id for p in items_to_return]
+    )
+    formatted_items = [
+        format_post_detail(p, current_user, social_stats=stats_map.get(p.post_id))
+        for p in items_to_return
+    ]
 
     return PostFeedResponse(
         items=formatted_items,
         has_more=has_more,
         next_cursor=next_cursor,
     )
+
+
+def _get_visible_post(
+    db: Session,
+    post_id: int,
+    current_user: User,
+    require_interactive: bool = False,
+) -> Tuple[Post, bool, bool, bool]:
+    """
+    Loads a non-deleted Post and enforces mutual block anti-leak & visibility guards.
+    Returns (post, is_owner, is_staff, is_author_blocked).
+    """
+    post = (
+        db.query(Post)
+        .options(
+            joinedload(Post.user),
+            selectinload(Post.skills).joinedload(PostSkill.skill),
+            selectinload(Post.moderation_records),
+            selectinload(Post.reports),
+        )
+        .filter(Post.post_id == post_id, Post.is_deleted == False)  # noqa: E712
+        .first()
+    )
+    if not post:
+        raise NotFoundError(code="POST_NOT_FOUND", detail="Postingan tidak ditemukan.")
+
+    is_owner = int(current_user.user_id) == int(post.user_id)
+    is_staff = can_moderate(current_user, post.user.jurusan if post.user else None)
+    is_blocked = is_target_blocking_viewer(
+        db, current_user.user_id, post.user_id
+    ) or is_viewer_blocking_target(db, current_user.user_id, post.user_id)
+
+    if not is_staff and is_blocked:
+        raise NotFoundError(code="POST_NOT_FOUND", detail="Postingan tidak ditemukan.")
+
+    is_public_status = post.status in ("tayang", "direview")
+    if not is_public_status:
+        if not (is_owner or is_staff):
+            raise NotFoundError(code="POST_NOT_FOUND", detail="Postingan tidak ditemukan.")
+        if require_interactive:
+            raise ConflictError(
+                code="POST_NOT_INTERACTIVE",
+                detail="Interaksi tidak tersedia untuk postingan yang belum tayang.",
+            )
+
+    return post, is_owner, is_staff, is_blocked
 
 
 @router.get(
@@ -520,35 +612,14 @@ def get_post_detail(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    post = (
-        db.query(Post)
-        .options(
-            joinedload(Post.user),
-            selectinload(Post.skills).joinedload(PostSkill.skill),
-            selectinload(Post.moderation_records),
-            selectinload(Post.reports),
-        )
-        .filter(Post.post_id == id, Post.is_deleted == False)  # noqa: E712
-        .first()
+    post, _, _, is_blocked = _get_visible_post(db, id, current_user)
+    stats_map = batch_post_social_stats(db, current_user.user_id, [post.post_id])
+    return format_post_detail(
+        post,
+        current_user,
+        social_stats=stats_map.get(post.post_id),
+        is_author_blocked=is_blocked,
     )
-    if not post:
-        raise NotFoundError(code="POST_NOT_FOUND", detail="Postingan tidak ditemukan.")
-
-    is_owner = (current_user.user_id == post.user_id)
-    is_staff = can_moderate(current_user, post.user.jurusan if post.user else None)
-
-    # Mutual block check (anti-leak). Exemption: Authorized staff can inspect reported content
-    if not is_staff and (
-        is_target_blocking_viewer(db, current_user.user_id, post.user_id)
-        or is_viewer_blocking_target(db, current_user.user_id, post.user_id)
-    ):
-        raise NotFoundError(code="POST_NOT_FOUND", detail="Postingan tidak ditemukan.")
-
-    # If post is not published/public, only owner or authorized staff can access
-    if post.status not in ("tayang", "direview") and not (is_owner or is_staff):
-        raise NotFoundError(code="POST_NOT_FOUND", detail="Postingan tidak ditemukan.")
-
-    return format_post_detail(post, current_user)
 
 
 @router.patch(
@@ -868,7 +939,7 @@ def delete_post(
 
 
 # ============================================================================
-# ENDPOINT STUB v2.0 (LIKES & KOMENTAR)
+# ENDPOINTS v2.0 (LIKES & KOMENTAR)
 # ============================================================================
 
 
@@ -876,8 +947,7 @@ def delete_post(
     "/{id}/like",
     response_model=PostLikeStatusResponse,
     status_code=status.HTTP_200_OK,
-    summary="Berikan Apresiasi Like pada Postingan secara Idempoten (Stub v2.0)",
-    openapi_extra={"x-stub": True},
+    summary="Berikan Apresiasi Like pada Postingan secara Idempoten (US-19)",
 )
 def like_post(
     id: int,
@@ -885,15 +955,40 @@ def like_post(
     current_user: User = Depends(get_current_user),
 ):
     """Menambahkan apresiasi like pada postingan yang tayang (idempoten; Mahasiswa, Kaprodi, Admin)."""
-    raise NotImplementedStubError("PUT /posts/{id}/like")
+    post, is_owner, _, _ = _get_visible_post(db, id, current_user, require_interactive=True)
+
+    stmt = (
+        pg_insert(PostLike)
+        .values(post_id=post.post_id, user_id=current_user.user_id)
+        .on_conflict_do_nothing(index_elements=["post_id", "user_id"])
+    )
+    res = db.execute(stmt)
+    if res.rowcount and not is_owner and is_visible(db, current_user.user_id, post.user_id):
+        owner_likes = batch_post_social_stats(db, post.user_id, [post.post_id])[post.post_id][
+            "likes_count"
+        ]
+        upsert_like_notification(
+            db=db,
+            post_owner_id=post.user_id,
+            post_id=post.post_id,
+            actor_nama=current_user.nama,
+            total_likes=max(1, owner_likes),
+        )
+
+    db.commit()
+    viewer_stats = batch_post_social_stats(db, current_user.user_id, [post.post_id])[post.post_id]
+    return PostLikeStatusResponse(
+        post_id=post.post_id,
+        likes_count=viewer_stats["likes_count"],
+        is_liked=True,
+    )
 
 
 @router.delete(
     "/{id}/like",
     response_model=PostLikeStatusResponse,
     status_code=status.HTTP_200_OK,
-    summary="Batalkan Apresiasi Like pada Postingan secara Idempoten (Stub v2.0)",
-    openapi_extra={"x-stub": True},
+    summary="Batalkan Apresiasi Like pada Postingan secara Idempoten (US-19)",
 )
 def unlike_post(
     id: int,
@@ -901,14 +996,25 @@ def unlike_post(
     current_user: User = Depends(get_current_user),
 ):
     """Menghapus apresiasi like pengguna aktif pada postingan secara idempoten."""
-    raise NotImplementedStubError("DELETE /posts/{id}/like")
+    post, _, _, _ = _get_visible_post(db, id, current_user, require_interactive=True)
+    db.query(PostLike).filter(
+        PostLike.post_id == post.post_id,
+        PostLike.user_id == current_user.user_id,
+    ).delete(synchronize_session=False)
+    db.commit()
+
+    viewer_stats = batch_post_social_stats(db, current_user.user_id, [post.post_id])[post.post_id]
+    return PostLikeStatusResponse(
+        post_id=post.post_id,
+        likes_count=viewer_stats["likes_count"],
+        is_liked=False,
+    )
 
 
 @router.get(
     "/{id}/likes",
     response_model=PostLikerListResponse,
-    summary="Daftar Sivitas yang Memberi Like pada Postingan (Stub v2.0)",
-    openapi_extra={"x-stub": True},
+    summary="Daftar Sivitas yang Memberi Like pada Postingan (US-19)",
 )
 def list_post_likes(
     id: int,
@@ -918,14 +1024,49 @@ def list_post_likes(
     current_user: User = Depends(get_current_user),
 ):
     """Mengambil daftar pemberi like pada postingan (terfilter exclude_hidden)."""
-    raise NotImplementedStubError("GET /posts/{id}/likes")
+    post, _, _, _ = _get_visible_post(db, id, current_user)
+
+    query = (
+        db.query(PostLike, User)
+        .join(User, PostLike.user_id == User.user_id)
+        .filter(PostLike.post_id == post.post_id)
+    )
+    query = exclude_hidden(query, current_user.user_id, PostLike.user_id)
+
+    total = query.count()
+    offset = (page - 1) * limit
+    rows = (
+        query.order_by(PostLike.created_at.desc(), PostLike.user_id.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+    items = [
+        PostLikerItemResponse(
+            user_id=u.user_id,
+            nama=u.nama,
+            jurusan=u.jurusan,
+            angkatan=u.angkatan,
+            role=u.role,
+            liked_at=like.created_at,
+        )
+        for like, u in rows
+    ]
+    return PostLikerListResponse(
+        post_id=post.post_id,
+        items=items,
+        total=total,
+        page=page,
+        limit=limit,
+        has_more=(offset + len(items)) < total,
+    )
 
 
 @router.get(
     "/{id}/comments",
     response_model=CommentThreadResponse,
-    summary="Daftar Komentar & Preview Balasan pada Postingan (Stub v2.0)",
-    openapi_extra={"x-stub": True},
+    summary="Daftar Komentar & Preview Balasan pada Postingan (US-20)",
 )
 def list_post_comments(
     id: int,
@@ -936,21 +1077,254 @@ def list_post_comments(
     current_user: User = Depends(get_current_user),
 ):
     """Mengambil utas komentar tingkat-0 beserta maksimal 3 pratinjau balasan dan status tombstone anonim."""
-    raise NotImplementedStubError("GET /posts/{id}/comments")
+    post, _, is_staff, _ = _get_visible_post(db, id, current_user)
+    viewer_id = current_user.user_id
+
+    reply_alias = aliased(PostComment)
+    visible_reply_exists = (
+        db.query(reply_alias.comment_id)
+        .filter(
+            reply_alias.parent_comment_id == PostComment.comment_id,
+            reply_alias.is_deleted == False,  # noqa: E712
+            or_(
+                reply_alias.status.in_(["tayang", "direview"]),
+                reply_alias.user_id == viewer_id,
+            ),
+        )
+    )
+    visible_reply_exists = exclude_hidden(visible_reply_exists, viewer_id, reply_alias.user_id)
+
+    root_q = (
+        db.query(PostComment)
+        .options(
+            joinedload(PostComment.user),
+            selectinload(PostComment.moderation_records),
+            selectinload(PostComment.reports),
+        )
+        .filter(
+            PostComment.post_id == post.post_id,
+            PostComment.parent_comment_id.is_(None),
+            or_(
+                PostComment.is_deleted == False,  # noqa: E712
+                visible_reply_exists.exists(),
+            ),
+        )
+    )
+
+    if is_staff:
+        root_q = root_q.filter(
+            PostComment.status.in_(["tayang", "direview", "menunggu_review", "dihapus"])
+        )
+    else:
+        root_q = root_q.filter(
+            or_(
+                PostComment.status.in_(["tayang", "direview"]),
+                PostComment.is_deleted == True,  # noqa: E712
+                PostComment.user_id == viewer_id,
+            )
+        )
+
+    # Exclude mutually blocked authors ONLY for non-tombstones (tombstones mask identity)
+    blocked_subq = exclude_hidden(
+        db.query(User.user_id).filter(User.user_id == PostComment.user_id),
+        viewer_id,
+        User.user_id,
+    )
+    root_q = root_q.filter(
+        or_(
+            PostComment.is_deleted == True,  # noqa: E712
+            blocked_subq.exists(),
+        )
+    )
+
+    total = root_q.count()
+
+    if cursor:
+        decoded = decode_comment_cursor(cursor)
+        if decoded:
+            c_time, c_id = decoded
+            if sort == "terbaru":
+                root_q = root_q.filter(
+                    or_(
+                        PostComment.created_at < c_time,
+                        and_(PostComment.created_at == c_time, PostComment.comment_id < c_id),
+                    )
+                )
+            else:
+                root_q = root_q.filter(
+                    or_(
+                        PostComment.created_at > c_time,
+                        and_(PostComment.created_at == c_time, PostComment.comment_id > c_id),
+                    )
+                )
+
+    if sort == "terbaru":
+        root_q = root_q.order_by(PostComment.created_at.desc(), PostComment.comment_id.desc())
+    else:
+        root_q = root_q.order_by(PostComment.created_at.asc(), PostComment.comment_id.asc())
+
+    batch = root_q.limit(limit + 1).all()
+    has_more = len(batch) > limit
+    roots = batch[:limit]
+
+    next_cursor = None
+    if has_more and roots:
+        last = roots[-1]
+        next_cursor = encode_comment_cursor(last.created_at, last.comment_id)
+
+    # Batch load visible replies for page roots (single SQL query, no N+1)
+    replies_by_parent = {}
+    root_ids = [r.comment_id for r in roots]
+    if root_ids:
+        rep_q = (
+            db.query(PostComment)
+            .options(
+                joinedload(PostComment.user),
+                selectinload(PostComment.moderation_records),
+                selectinload(PostComment.reports),
+            )
+            .filter(
+                PostComment.parent_comment_id.in_(root_ids),
+                PostComment.is_deleted == False,  # noqa: E712
+            )
+        )
+        if is_staff:
+            rep_q = rep_q.filter(
+                PostComment.status.in_(["tayang", "direview", "menunggu_review"])
+            )
+        else:
+            rep_q = rep_q.filter(
+                or_(
+                    PostComment.status.in_(["tayang", "direview"]),
+                    PostComment.user_id == viewer_id,
+                )
+            )
+        rep_q = exclude_hidden(rep_q, viewer_id, PostComment.user_id)
+        all_reps = rep_q.order_by(PostComment.created_at.asc(), PostComment.comment_id.asc()).all()
+        for rep in all_reps:
+            replies_by_parent.setdefault(int(rep.parent_comment_id), []).append(rep)
+
+    items = []
+    for root in roots:
+        parent_reps = replies_by_parent.get(int(root.comment_id), [])
+        preview_reps = [
+            format_comment_detail(rep, current_user, post) for rep in parent_reps[:3]
+        ]
+        items.append(
+            format_comment_detail(
+                root,
+                current_user,
+                post,
+                replies_count=len(parent_reps),
+                replies=preview_reps,
+            )
+        )
+
+    return CommentThreadResponse(
+        post_id=post.post_id,
+        items=items,
+        total=total,
+        has_more=has_more,
+        next_cursor=next_cursor,
+    )
 
 
 @router.post(
     "/{id}/comments",
     response_model=CommentDetailResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Tambahkan Komentar atau Balasan pada Postingan + Pra-skrining AI-2 (Stub v2.0)",
-    openapi_extra={"x-stub": True},
+    summary="Tambahkan Komentar atau Balasan pada Postingan + Pra-skrining AI-2 (US-20)",
 )
-def create_post_comment(
+async def create_post_comment(
     id: int,
     payload: CommentCreateRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    moderator: ContentModerator = Depends(get_moderator_engine),
 ):
     """Membuat komentar/balasan tingkat-1 dengan klasifikasi moderasi AI-2 dan badge peran resmi."""
-    raise NotImplementedStubError("POST /posts/{id}/comments")
+    post, _, is_staff, _ = _get_visible_post(db, id, current_user, require_interactive=True)
+
+    parent_comment = None
+    if payload.parent_comment_id is not None:
+        parent_comment = (
+            db.query(PostComment)
+            .filter(
+                PostComment.comment_id == payload.parent_comment_id,
+                PostComment.post_id == post.post_id,
+            )
+            .first()
+        )
+        if not parent_comment or parent_comment.is_deleted:
+            raise NotFoundError(code="COMMENT_NOT_FOUND", detail="Komentar induk tidak ditemukan.")
+        if parent_comment.parent_comment_id is not None:
+            raise InvalidInputError(
+                code="MAX_COMMENT_DEPTH_EXCEEDED",
+                detail="Balasan komentar maksimal 1 tingkat kedalaman.",
+            )
+        if not is_staff and (
+            is_target_blocking_viewer(db, current_user.user_id, parent_comment.user_id)
+            or is_viewer_blocking_target(db, current_user.user_id, parent_comment.user_id)
+        ):
+            raise NotFoundError(code="COMMENT_NOT_FOUND", detail="Komentar induk tidak ditemukan.")
+        if parent_comment.status not in ("tayang", "direview"):
+            raise ConflictError(
+                code="COMMENT_NOT_REPLYABLE",
+                detail="Komentar induk belum disetujui untuk dibalas.",
+            )
+
+    new_comment = PostComment(
+        post_id=post.post_id,
+        user_id=current_user.user_id,
+        parent_comment_id=payload.parent_comment_id,
+        isi=payload.isi,
+        status="menunggu_review",
+    )
+    db.add(new_comment)
+    db.commit()
+    db.refresh(new_comment)
+
+    target_status, label_ai, kategori_ai, confidence, penjelasan_ai = (
+        await execute_comment_ai_prescreening(
+            comment_id=new_comment.comment_id,
+            content=new_comment.isi,
+            moderator=moderator,
+        )
+    )
+
+    comment_obj = (
+        db.query(PostComment)
+        .options(
+            joinedload(PostComment.user),
+            selectinload(PostComment.moderation_records),
+            selectinload(PostComment.reports),
+        )
+        .filter(PostComment.comment_id == new_comment.comment_id)
+        .first()
+    )
+    comment_obj.status = target_status
+    db.add(
+        ModerationRecord(
+            target_type="comment",
+            post_id=None,
+            comment_id=comment_obj.comment_id,
+            content_snapshot=comment_obj.isi,
+            label_ai=label_ai,
+            kategori_ai=kategori_ai,
+            confidence=confidence,
+            penjelasan_ai=penjelasan_ai,
+        )
+    )
+
+    if target_status == "tayang":
+        notify_published_comment(
+            db=db,
+            comment=comment_obj,
+            post=post,
+            actor=current_user,
+            parent_comment=parent_comment,
+        )
+
+    db.commit()
+    db.refresh(comment_obj)
+    return format_comment_detail(comment_obj, current_user, post)

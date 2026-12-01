@@ -21,6 +21,7 @@ from app.schemas.dashboard import (
     RecentPortfolioItemSummary,
     StudentDashboardSummary,
 )
+from app.services.dm import compute_inbox_aggregates
 from app.services.queue_counts import get_staff_queue_counts
 from app.services.skpi_calculator import calculate_skpi_summary
 
@@ -91,6 +92,9 @@ def get_dashboard_summary(
             or 0
         )
 
+        # 4. Pesan DM belum dibaca
+        unread_messages_count, _ = compute_inbox_aggregates(db, current_user.user_id)
+
         return DashboardSummaryResponse(
             summary=StudentDashboardSummary(
                 role="mahasiswa",
@@ -100,7 +104,7 @@ def get_dashboard_summary(
                 total_portofolio_perlu_revisi=skpi_calc["total_perlu_revisi"],
                 pending_friend_requests=pending_friends,
                 unread_notifications_count=unread_notifs,
-                unread_messages_count=0,
+                unread_messages_count=unread_messages_count,
                 recent_verified_portfolios=recent_verified,
             )
         )

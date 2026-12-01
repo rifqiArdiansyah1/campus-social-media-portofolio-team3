@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.database import get_db
-from app.core.exceptions import ConflictError, ForbiddenError, InvalidInputError, NotFoundError, NotImplementedStubError
+from app.core.exceptions import ConflictError, ForbiddenError, InvalidInputError, NotFoundError
 from app.core.normalizers import normalize_jurusan
 from app.core.security import can_moderate, get_current_user
 from app.models.entities import PortfolioItem, PortfolioSkill, Skill, User, UserSkill
@@ -24,8 +24,14 @@ from app.schemas.profile import (
     UpdateUserSkillsRequest,
     UserSkillResponse,
 )
+from app.services.collaboration import compute_collaboration_capabilities
 from app.services.friendship import get_friendship_relation, is_friendship_cooldown_active
 from app.services.skpi_calculator import calculate_skpi_summary
+from app.services.skpi_transcript import (
+    build_skpi_transcript_preview,
+    get_authorized_skpi_target,
+    render_skpi_transcript_pdf,
+)
 from app.services.visibility import is_target_blocking_viewer, is_viewer_blocking_target
 
 router = APIRouter()
@@ -279,6 +285,9 @@ def get_user_public_profile(
     # Privacy Protection:
     # NIM & Email are ONLY visible to the owner themselves, Kaprodi of the same department, or Admin
     can_view_sensitive = is_self or can_moderate(current_user, target_user.jurusan)
+    collab_caps = compute_collaboration_capabilities(db, current_user, [target_user]).get(
+        int(target_user.user_id), {}
+    )
 
     return PublicProfileResponse(
         user_id=target_user.user_id,
@@ -299,6 +308,11 @@ def get_user_public_profile(
         can_unblock=can_unblock,
         nim=target_user.nim if can_view_sensitive else None,
         email=target_user.email if can_view_sensitive else None,
+        is_bookmarked=collab_caps.get("is_bookmarked", False),
+        bookmark_note=collab_caps.get("bookmark_note"),
+        can_bookmark=collab_caps.get("can_bookmark", False),
+        can_message=collab_caps.get("can_message", False),
+        message_mode=collab_caps.get("message_mode", "forbidden"),
     )
 
 
@@ -379,8 +393,7 @@ def get_user_skpi_summary(
 @router.get(
     "/{id}/skpi-transcript-preview",
     response_model=SkpiTranscriptPreviewResponse,
-    summary="Pratinjau Transkrip SKPI Resmi Khusus Item Terverifikasi (Stub v2.0)",
-    openapi_extra={"x-stub": True},
+    summary="Pratinjau Transkrip SKPI Resmi Khusus Item Terverifikasi (US-25)",
 )
 def get_skpi_transcript_preview(
     id: int,
@@ -388,7 +401,9 @@ def get_skpi_transcript_preview(
     current_user: User = Depends(get_current_user),
 ):
     """Mengambil pratinjau transkrip SKPI resmi & status kelayakan unduh PDF (Pemilik, Kaprodi se-prodi, Admin)."""
-    raise NotImplementedStubError("GET /users/{id}/skpi-transcript-preview")
+    target_user = get_authorized_skpi_target(db, id, current_user)
+    preview, _ = build_skpi_transcript_preview(db, target_user, current_user)
+    return preview
 
 
 @router.get(
@@ -400,8 +415,7 @@ def get_skpi_transcript_preview(
             "description": "Berkas PDF Transkrip Portofolio & SKPI Resmi (Cache-Control: no-store)",
         }
     },
-    summary="Unduh Berkas PDF Transkrip SKPI Resmi (Stub v2.0)",
-    openapi_extra={"x-stub": True},
+    summary="Unduh Berkas PDF Transkrip SKPI Resmi (US-25)",
 )
 def download_skpi_transcript_pdf(
     id: int,
@@ -409,4 +423,32 @@ def download_skpi_transcript_pdf(
     current_user: User = Depends(get_current_user),
 ):
     """Menghasilkan dan mengunduh PDF Transkrip SKPI resmi dengan kode verifikasi & Cache-Control: no-store."""
-    raise NotImplementedStubError("GET /users/{id}/skpi-transcript.pdf")
+    from datetime import datetime, timezone
+
+    target_user = get_authorized_skpi_target(db, id, current_user)
+    preview, transcript = build_skpi_transcript_preview(db, target_user, current_user)
+
+    if not preview.can_download_pdf or not transcript:
+        raise ConflictError(
+            code="NO_VERIFIED_PORTFOLIO",
+            detail=preview.disabled_reason
+            or "Belum ada capaian berstatus terverifikasi untuk diekspor menjadi PDF.",
+        )
+
+    transcript.download_count = int(transcript.download_count or 0) + 1
+    transcript.last_downloaded_at = datetime.now(timezone.utc)
+    db.commit()
+
+    pdf_bytes = render_skpi_transcript_pdf(preview)
+    safe_nim = "".join(ch for ch in (target_user.nim or str(target_user.user_id)) if ch.isalnum() or ch in "-_")
+    filename = f"Transkrip-SKPI-{safe_nim}.pdf"
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+            "Pragma": "no-cache",
+        },
+    )

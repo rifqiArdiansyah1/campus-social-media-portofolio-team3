@@ -1,5 +1,4 @@
 import json
-import os
 import re
 from pathlib import Path
 from typing import Dict, Set, Tuple
@@ -29,9 +28,8 @@ from app.schemas.report import ReportActionRequest, ReportCreate
 REPO_ROOT = Path(__file__).resolve().parents[3]
 COMMITTED_OPENAPI_PATH = REPO_ROOT / "docs" / "openapi.json"
 
-# Tracker Phase 2 -> Phase 3:
-# Di akhir Fase 3 seluruh endpoint ini harus terimplementasi penuh dan set ini dikosongkan menjadi set().
-EXPECTED_PHASE2_STUBS: Set[Tuple[str, str]] = {
+# Tracker Phase 3: seluruh 24 endpoint v2.0 wajib terimplementasi (0 x-stub tersisa) dan terproteksi auth.
+V2_PROTECTED_ENDPOINTS: Set[Tuple[str, str]] = {
     ("PUT", "/api/v1/posts/{id}/like"),
     ("DELETE", "/api/v1/posts/{id}/like"),
     ("GET", "/api/v1/posts/{id}/likes"),
@@ -130,44 +128,36 @@ def test_openapi_json_matches_app_without_drift():
     )
 
 
-def test_v2_stub_inventory_and_phase3_gate():
+def test_no_v2_stubs_remaining():
     app.openapi_schema = None
     schema = app.openapi()
     actual_stubs = set(_collect_stub_operations(schema).keys())
-
-    if os.getenv("ENFORCE_NO_STUBS") == "1":
-        assert actual_stubs == set(), f"Masih terdapat endpoint x-stub yang belum selesai: {sorted(actual_stubs)}"
-    else:
-        assert actual_stubs == EXPECTED_PHASE2_STUBS
+    assert actual_stubs == set(), f"Masih terdapat endpoint x-stub yang belum selesai: {sorted(actual_stubs)}"
 
 
-def test_all_v2_stubs_require_authentication():
+def test_all_v2_endpoints_require_authentication():
     app.openapi_schema = None
     schema = app.openapi()
-    stubs = _collect_stub_operations(schema)
-    assert stubs, "Daftar stub OpenAPI kosong secara tidak terduga."
-
+    paths = schema.get("paths", {})
     route_lookup = _collect_route_lookup(app)
-
     client = TestClient(app)
 
-    for (method, path), op in stubs.items():
-        # 1. OpenAPI security declaration wajib ada
-        assert op.get("security"), f"Stub {method} {path} wajib mendeklarasikan security scheme di OpenAPI"
+    for method, path in V2_PROTECTED_ENDPOINTS:
+        op = paths.get(path, {}).get(method.lower())
+        assert isinstance(op, dict), f"Endpoint {method} {path} tidak ditemukan di OpenAPI paths"
+        assert op.get("security"), f"Endpoint {method} {path} wajib mendeklarasikan security scheme di OpenAPI"
 
-        # 2. FastAPI dependency tree wajib menyertakan get_current_user atau require_roles
         api_route = route_lookup.get((method, path))
         assert api_route is not None, f"Route {method} {path} tidak ditemukan di app.routes"
         assert _has_auth_dependency(api_route.dependant), (
-            f"Stub {method} {path} tidak terproteksi dependency autentikasi FastAPI"
+            f"Endpoint {method} {path} tidak terproteksi dependency autentikasi FastAPI"
         )
 
-        # 3. Runtime check untuk metode tanpa body wajib mengembalikan 401 saat anonim
         if method in ("GET", "DELETE"):
             concrete_path = re.sub(r"\{[^}]+\}", "1", path)
             resp = client.request(method, concrete_path)
             assert resp.status_code == 401, (
-                f"Stub {method} {concrete_path} tanpa token seharusnya 401, dapat {resp.status_code}"
+                f"Endpoint {method} {concrete_path} tanpa token seharusnya 401, dapat {resp.status_code}"
             )
 
 

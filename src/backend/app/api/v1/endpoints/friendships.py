@@ -24,6 +24,7 @@ from app.schemas.friendship import (
     FriendshipStatusUpdate,
     FriendUserSummary,
 )
+from app.services.dm import upgrade_conversations_on_friendship_accept
 from app.services.friendship import acquire_social_pair_lock
 from app.services.notification import create_notification
 from app.services.visibility import (
@@ -249,6 +250,11 @@ def update_friendship_status(
         raise ConflictError(
             code="INVALID_STATE",
             detail="Permohonan pertemanan sudah tidak dalam status menunggu.",
+        )
+
+    if payload.status == "diterima":
+        upgrade_conversations_on_friendship_accept(
+            db, friendship.requester_id, friendship.addressee_id
         )
 
     db.commit()

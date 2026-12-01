@@ -1,5 +1,5 @@
 import json
-from typing import List, Optional, Union
+from typing import List, Literal, Optional, Union
 
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -36,6 +36,12 @@ class Settings(BaseSettings):
     AI_SAFE_THRESHOLD: float = 0.80
     AI_TIMEOUT_SECONDS: float = 3.0
     MAX_POST_SKILLS: int = 10
+
+    # v2.0 Direct Message & WebSocket Hub Settings
+    CHAT_PUBSUB_BACKEND: Literal["memory", "postgres"] = "memory"
+    DM_REQUEST_DAILY_LIMIT: int = 5
+    DM_COOLDOWN_SECONDS: int = 86400
+    WS_HEARTBEAT_TIMEOUT_SECONDS: int = 45
 
     # Allowed Email Domains for Student Registration (US-01)
     ALLOWED_EMAIL_DOMAINS: List[str] = ["campus.ac.id", "students.campus.ac.id"]
