@@ -5,6 +5,7 @@ import { colors } from '../../theme/colors';
 
 export interface DashboardReviewAlertProps {
   pendingPosts: number;
+  pendingComments?: number;
   pendingReports: number;
   pendingPortfolios: number;
   onPressAction: () => void;
@@ -12,11 +13,12 @@ export interface DashboardReviewAlertProps {
 
 export function DashboardReviewAlert({
   pendingPosts,
+  pendingComments = 0,
   pendingReports,
   pendingPortfolios,
   onPressAction,
 }: DashboardReviewAlertProps) {
-  const totalAlerts = pendingPosts + pendingReports + pendingPortfolios;
+  const totalAlerts = pendingPosts + pendingComments + pendingReports + pendingPortfolios;
 
   if (totalAlerts === 0) return null;
 
@@ -39,6 +41,12 @@ export function DashboardReviewAlert({
           <View style={styles.chip}>
             <MessageSquare size={12} color={colors.warningText} />
             <Text style={styles.chipText}>{pendingPosts} Post Pending</Text>
+          </View>
+        )}
+        {pendingComments > 0 && (
+          <View style={styles.chip}>
+            <MessageSquare size={12} color={colors.warningText} />
+            <Text style={styles.chipText}>{pendingComments} Komentar AI</Text>
           </View>
         )}
         {pendingReports > 0 && (

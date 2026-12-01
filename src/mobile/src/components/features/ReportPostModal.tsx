@@ -24,24 +24,48 @@ import {
   REPORT_CATEGORIES,
   ReportCategoryValue,
 } from '../../constants/reportCategories';
-import { validateReportInput, mapReportApiError } from '../../utils/reportValidation';
+import {
+  validateReportInput,
+  mapReportApiError,
+  ReportTargetType,
+} from '../../utils/reportValidation';
 import { apiClient } from '../../api/client';
 
 export interface ReportPostModalProps {
   visible: boolean;
-  postId: number | null;
+  postId?: number | null;
   postAuthorName?: string;
+  targetType?: ReportTargetType;
+  targetId?: number | null;
+  targetSnippet?: string | null;
   onClose: () => void;
-  onSuccess: (postId: number) => void;
+  onSuccess: (targetId: number) => void;
 }
 
 export function ReportPostModal({
   visible,
   postId,
   postAuthorName,
+  targetType: targetTypeProp,
+  targetId: targetIdProp,
+  targetSnippet,
   onClose,
   onSuccess,
 }: ReportPostModalProps) {
+  const effectiveTargetType: ReportTargetType = targetTypeProp ?? 'post';
+  const effectiveTargetId = targetIdProp ?? postId ?? null;
+  const targetTitle =
+    effectiveTargetType === 'comment'
+      ? 'Laporkan Komentar'
+      : effectiveTargetType === 'message'
+        ? 'Laporkan Pesan DM'
+        : 'Laporkan Postingan';
+  const targetLabelLower =
+    effectiveTargetType === 'comment'
+      ? 'komentar'
+      : effectiveTargetType === 'message'
+        ? 'pesan'
+        : 'postingan';
   const [selectedCategory, setSelectedCategory] =
     useState<ReportCategoryValue>('konten_tidak_pantas');
   const [reason, setReason] = useState('');
@@ -91,26 +115,36 @@ export function ReportPostModal({
   };
 
   const handleSubmit = async () => {
-    if (!postId || isSubmitDisabled) return;
+    if (!effectiveTargetId || isSubmitDisabled) return;
 
     try {
       setIsSubmitting(true);
       setErrorMessage(null);
 
-      await apiClient.post('/reports', {
-        post_id: postId,
-        kategori_laporan: selectedCategory,
-        alasan: reason.trim() || undefined,
-      });
+      const payload =
+        effectiveTargetType === 'post'
+          ? {
+              post_id: effectiveTargetId,
+              kategori_laporan: selectedCategory,
+              alasan: reason.trim() || undefined,
+            }
+          : {
+              target_type: effectiveTargetType,
+              target_id: effectiveTargetId,
+              kategori_laporan: selectedCategory,
+              alasan: reason.trim() || undefined,
+            };
+
+      await apiClient.post('/reports', payload);
 
       setIsSuccess(true);
-      onSuccess(postId);
+      onSuccess(effectiveTargetId);
     } catch (err: any) {
-      const msg = mapReportApiError(err);
+      const msg = mapReportApiError(err, effectiveTargetType);
       setErrorMessage(msg);
       // If duplicate active report, treat as handled
       if (err?.response?.status === 409 || err?.response?.data?.code === 'DUPLICATE_ACTIVE_REPORT') {
-        onSuccess(postId);
+        onSuccess(effectiveTargetId);
       }
     } finally {
       setIsSubmitting(false);
@@ -136,10 +170,11 @@ export function ReportPostModal({
                 <ShieldAlert size={20} color="#D97706" />
               </View>
               <View style={styles.headerTextGroup}>
-                <Text style={styles.title}>Laporkan Postingan</Text>
+                <Text style={styles.title}>{targetTitle}</Text>
                 {Boolean(postAuthorName) && (
                   <Text style={styles.subtitle} numberOfLines={1}>
-                    Konten oleh {postAuthorName}
+                    {effectiveTargetType === 'message' ? 'Pengirim: ' : 'Konten oleh '}
+                    {postAuthorName}
                   </Text>
                 )}
               </View>
@@ -163,12 +198,15 @@ export function ReportPostModal({
               </View>
               <Text style={styles.successTitle}>Laporan Berhasil Dikirim</Text>
               <Text style={styles.successMessage}>
-                Laporan Anda telah diteruskan ke antrean moderasi program studi. Postingan ini disembunyikan sementara dari linimasa Anda.
+                Laporan Anda telah diteruskan ke antrean moderasi program studi.{' '}
+                {effectiveTargetType === 'message'
+                  ? 'Cuplikan pesan terlapor akan ditinjau staf prodi pengirim.'
+                  : `${targetLabelLower.charAt(0).toUpperCase() + targetLabelLower.slice(1)} ini disembunyikan sementara dari tampilan Anda.`}
               </Text>
               <View style={styles.successNoticeBox}>
                 <Lock size={15} color="#4F46E5" />
                 <Text style={styles.successNoticeText}>
-                  Identitas Anda dirahasiakan dari pemilik postingan dan hanya dapat dilihat oleh tim peninjau resmi kampus.
+                  Identitas Anda dirahasiakan dari pihak terlapor dan hanya dapat dilihat oleh tim peninjau resmi kampus.
                 </Text>
               </View>
               <TouchableOpacity
@@ -176,7 +214,7 @@ export function ReportPostModal({
                 style={styles.successCloseBtn}
                 accessibilityRole="button"
               >
-                <Text style={styles.successCloseBtnText}>Kembali ke Linimasa</Text>
+                <Text style={styles.successCloseBtnText}>Tutup</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -194,11 +232,15 @@ export function ReportPostModal({
                   <Text style={styles.privacyTitle}>Privasi & Integritas Peninjauan</Text>
                 </View>
                 <Text style={styles.privacyBody}>
-                  Identitas Anda tidak ditampilkan kepada pemilik postingan. Moderator prodi dan admin kampus dapat melihat identitas pelapor untuk audit akademik.
+                  {effectiveTargetType === 'message'
+                    ? 'Tim peninjau tidak dapat membuka seluruh riwayat inbox Anda. Saat laporan dikirim, pesan terlapor beserta maksimal 2 pesan tetangga di sekitarnya dibagikan ke staf sebagai bukti audit.'
+                    : 'Identitas Anda tidak ditampilkan kepada pihak terlapor. Moderator prodi dan admin kampus dapat melihat identitas pelapor untuk audit akademik.'}
                 </Text>
-                <Text style={styles.privacySubBody}>
-                  Postingan tetap terlihat oleh orang lain sampai ditinjau oleh tim moderasi.
-                </Text>
+                {Boolean(targetSnippet) && (
+                  <Text style={styles.privacySubBody} numberOfLines={2}>
+                    Cuplikan target: "{targetSnippet}"
+                  </Text>
+                )}
               </View>
 
               {/* Error Banner if any */}

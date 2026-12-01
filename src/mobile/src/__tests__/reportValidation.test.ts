@@ -78,6 +78,19 @@ describe('Mobile Report Validation Utilities', () => {
       expect(mapReportApiError({ response: { data: { code: 'POST_NOT_FOUND' } } })).toMatch(
         /telah dihapus atau tidak tersedia/i
       );
+      expect(mapReportApiError({ response: { status: 404 } }, 'comment')).toMatch(
+        /Komentar ini telah dihapus atau tidak tersedia/i
+      );
+      expect(mapReportApiError({ response: { status: 404 } }, 'message')).toMatch(
+        /Pesan ini telah dihapus atau tidak tersedia/i
+      );
+    });
+
+    it('maps polymorphic conflict and self-report messages for comments and DM', () => {
+      expect(mapReportApiError({ response: { status: 409 } }, 'message')).toMatch(/pesan ini/i);
+      expect(mapReportApiError({ response: { status: 422 } }, 'comment')).toMatch(
+        /komentar milik sendiri/i
+      );
     });
 
     it('maps 401 to session expired message', () => {

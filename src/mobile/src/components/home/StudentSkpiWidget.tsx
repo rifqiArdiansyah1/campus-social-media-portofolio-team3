@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Award, ChevronRight, Plus } from 'lucide-react-native';
+import { Award, ChevronRight, Plus, FileDown } from 'lucide-react-native';
 import { colors } from '../../theme/colors';
 
 export interface StudentSkpiWidgetProps {
@@ -9,6 +9,7 @@ export interface StudentSkpiWidgetProps {
   pendingReview?: number;
   onPressView: () => void;
   onPressAdd: () => void;
+  onPressTranscriptPdf?: () => void;
 }
 
 export function StudentSkpiWidget({
@@ -17,6 +18,7 @@ export function StudentSkpiWidget({
   pendingReview = 0,
   onPressView,
   onPressAdd,
+  onPressTranscriptPdf,
 }: StudentSkpiWidgetProps) {
   return (
     <View style={styles.container}>
@@ -43,14 +45,27 @@ export function StudentSkpiWidget({
         </View>
       </TouchableOpacity>
 
-      <TouchableOpacity
-        activeOpacity={0.7}
-        onPress={onPressAdd}
-        style={styles.addBtn}
-      >
-        <Plus size={16} color={colors.primary} />
-        <Text style={styles.addBtnText}>Tambah Karya</Text>
-      </TouchableOpacity>
+      <View style={styles.actionsRow}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={onPressAdd}
+          style={styles.addBtn}
+        >
+          <Plus size={16} color={colors.primary} />
+          <Text style={styles.addBtnText}>Tambah Karya</Text>
+        </TouchableOpacity>
+
+        {Boolean(onPressTranscriptPdf) && (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={onPressTranscriptPdf}
+            style={styles.addBtn}
+          >
+            <FileDown size={15} color={colors.primary} />
+            <Text style={styles.addBtnText}>Transkrip PDF</Text>
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   );
 }
@@ -107,15 +122,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.onSurfaceVariant,
   },
-  addBtn: {
+  actionsRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
     marginTop: 10,
     paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
+    gap: 8,
+  },
+  addBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    paddingVertical: 2,
   },
   addBtnText: {
     fontSize: 12,

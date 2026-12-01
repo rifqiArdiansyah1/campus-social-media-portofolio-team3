@@ -1,7 +1,17 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
-import { Flag, Users, Clock, ShieldAlert, Eye, EyeOff } from 'lucide-react-native';
+import {
+  Flag,
+  Users,
+  Clock,
+  ShieldAlert,
+  Eye,
+  EyeOff,
+  Heart,
+  MessageSquare,
+  Send,
+} from 'lucide-react-native';
 import { colors } from '../../theme/colors';
 import { PostDetailResponse } from '../../api/types';
 import { formatRelativeTime, getInitials, resolveMediaUrl } from '../../utils/formatting';
@@ -11,15 +21,31 @@ import { SkillTagChip } from './SkillTagChip';
 export interface PostItemCardProps {
   post: PostDetailResponse;
   onPressAuthor?: (userId: number) => void;
+  onPressPost?: (post: PostDetailResponse) => void;
+  onToggleLike?: (post: PostDetailResponse) => void;
+  onPressLikers?: (postId: number) => void;
+  onPressMessage?: (post: PostDetailResponse) => void;
   onReport?: (postId: number) => void;
 }
 
-export function PostItemCard({ post, onPressAuthor, onReport }: PostItemCardProps) {
+export function PostItemCard({
+  post,
+  onPressAuthor,
+  onPressPost,
+  onToggleLike,
+  onPressLikers,
+  onPressMessage,
+  onReport,
+}: PostItemCardProps) {
   const [isRevealed, setIsRevealed] = useState(false);
   const authorName = post.author?.nama || 'Pengguna Kampus';
   const authorProdi = post.author?.jurusan || 'Mahasiswa';
   const isRecruiting = post.tipe === 'cari_anggota';
   const resolvedImageUrl = resolveMediaUrl(post.gambar_url);
+  const likesCount = post.likes_count ?? 0;
+  const commentsCount = post.comments_count ?? 0;
+  const isLiked = Boolean(post.is_liked);
+  const canLike = Boolean(post.can_like);
 
   // Option A: Collapsed placeholder card if post was reported by current user and not revealed
   if (post.reported_by_me && !isRevealed) {
@@ -105,21 +131,27 @@ export function PostItemCard({ post, onPressAuthor, onReport }: PostItemCardProp
         )}
       </View>
 
-      {/* Content text */}
-      <Text style={styles.content}>{post.isi}</Text>
+      {/* Content & Media tappable to open PostDetail */}
+      <TouchableOpacity
+        activeOpacity={onPressPost ? 0.85 : 1}
+        disabled={!onPressPost}
+        onPress={() => onPressPost?.(post)}
+      >
+        <Text style={styles.content}>{post.isi}</Text>
 
-      {/* Media Image if present */}
-      {Boolean(resolvedImageUrl) && (
-        <View style={styles.imageContainer}>
-          <Image
-            source={{ uri: resolvedImageUrl! }}
-            style={styles.image}
-            contentFit="cover"
-            transition={300}
-            cachePolicy="memory-disk"
-          />
-        </View>
-      )}
+        {/* Media Image if present */}
+        {Boolean(resolvedImageUrl) && (
+          <View style={styles.imageContainer}>
+            <Image
+              source={{ uri: resolvedImageUrl! }}
+              style={styles.image}
+              contentFit="cover"
+              transition={300}
+              cachePolicy="memory-disk"
+            />
+          </View>
+        )}
+      </TouchableOpacity>
 
       {/* Skill Tags */}
       {Boolean(post.skills && post.skills.length > 0) && (
@@ -130,28 +162,80 @@ export function PostItemCard({ post, onPressAuthor, onReport }: PostItemCardProp
         </View>
       )}
 
-      {/* Card Footer: Moderation Report button (only if can_report !== false) */}
-      {(post.reported_by_me || post.can_report !== false) && (
-        <View style={styles.footer}>
-          {post.reported_by_me ? (
-            <View style={styles.reportedBadge}>
-              <ShieldAlert size={13} color="#D97706" />
-              <Text style={styles.reportedBadgeText}>Dilaporkan</Text>
-            </View>
-          ) : (
+      {/* Card Footer: Likes, Comments, Direct Message shortcut, Report */}
+      <View style={styles.footer}>
+        <View style={styles.footerLeft}>
+          <View style={styles.likeGroup}>
             <TouchableOpacity
               activeOpacity={0.6}
-              onPress={() => onReport?.(post.post_id)}
-              style={styles.reportBtn}
+              disabled={!canLike || !onToggleLike}
+              onPress={() => onToggleLike?.(post)}
+              style={styles.footerIconBtn}
               accessibilityRole="button"
-              accessibilityLabel="Laporkan postingan ini"
+              accessibilityState={{ selected: isLiked }}
+              accessibilityLabel={`${likesCount} suka`}
             >
-              <Flag size={14} color="#94A3B8" />
-              <Text style={styles.reportText}>Laporkan</Text>
+              <Heart
+                size={17}
+                color={isLiked ? colors.recruitingCoralText : '#64748B'}
+                fill={isLiked ? colors.recruitingCoralText : 'transparent'}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => (onPressLikers ? onPressLikers(post.post_id) : onPressPost?.(post))}
+              hitSlop={{ top: 6, bottom: 6, left: 4, right: 6 }}
+            >
+              <Text style={[styles.footerCountText, isLiked && styles.likedText]}>
+                {likesCount}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            activeOpacity={0.6}
+            onPress={() => onPressPost?.(post)}
+            style={styles.footerActionBtn}
+            accessibilityRole="button"
+            accessibilityLabel={`${commentsCount} komentar, buka detail postingan`}
+          >
+            <MessageSquare size={17} color="#64748B" />
+            <Text style={styles.footerCountText}>{commentsCount}</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.footerRight}>
+          {Boolean(post.can_message_author && onPressMessage) && (
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => onPressMessage?.(post)}
+              style={styles.pesanChip}
+              accessibilityRole="button"
+              accessibilityLabel={`Kirim pesan ke ${authorName}`}
+            >
+              <Send size={12} color="#FFFFFF" />
+              <Text style={styles.pesanChipText}>Pesan</Text>
             </TouchableOpacity>
           )}
+
+          {(post.reported_by_me || post.can_report !== false) &&
+            (post.reported_by_me ? (
+              <View style={styles.reportedBadge}>
+                <ShieldAlert size={13} color="#D97706" />
+                <Text style={styles.reportedBadgeText}>Dilaporkan</Text>
+              </View>
+            ) : (
+              <TouchableOpacity
+                activeOpacity={0.6}
+                onPress={() => onReport?.(post.post_id)}
+                style={styles.reportBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Laporkan postingan ini"
+              >
+                <Flag size={14} color="#64748B" />
+              </TouchableOpacity>
+            ))}
         </View>
-      )}
+      </View>
     </View>
   );
 }
@@ -325,21 +409,66 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
-    paddingTop: 8,
+    paddingTop: 10,
+  },
+  footerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+  },
+  likeGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  footerIconBtn: {
+    paddingVertical: 3,
+    paddingHorizontal: 2,
+  },
+  footerActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 3,
+  },
+  footerCountText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: colors.onSurfaceVariant,
+  },
+  likedText: {
+    color: colors.recruitingCoralText,
+    fontWeight: '700',
+  },
+  footerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  pesanChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.primary,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+  },
+  pesanChipText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   reportBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingVertical: 4,
-    paddingHorizontal: 8,
-  },
-  reportText: {
-    fontSize: 12,
-    color: '#94A3B8',
+    paddingHorizontal: 6,
   },
   reportedBadge: {
     flexDirection: 'row',

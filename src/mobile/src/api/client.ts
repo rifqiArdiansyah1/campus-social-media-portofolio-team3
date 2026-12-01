@@ -1,6 +1,7 @@
 import axios, { AxiosError } from 'axios';
 import { NativeModules, Platform } from 'react-native';
 import { getStoredToken, removeStoredToken, removeStoredUser } from '../utils/storage';
+import { buildWebSocketChatUrl } from '../utils/wsUrl';
 
 export function resolveDefaultBaseUrl(): string {
   // 1. If explicit env variable is set and not localhost/127.0.0.1, use it
@@ -37,6 +38,14 @@ export const apiClient = axios.create({
 export function updateApiBaseUrl(newUrl: string): void {
   API_BASE_URL = newUrl;
   apiClient.defaults.baseURL = newUrl;
+}
+
+function isDevRuntime(): boolean {
+  return typeof __DEV__ !== 'undefined' ? __DEV__ : process.env.NODE_ENV !== 'production';
+}
+
+export function getWebSocketChatUrl(): string {
+  return buildWebSocketChatUrl(API_BASE_URL, isDevRuntime());
 }
 
 export interface AppErrorDetail {

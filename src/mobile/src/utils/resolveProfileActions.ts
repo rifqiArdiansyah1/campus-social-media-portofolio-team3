@@ -4,13 +4,20 @@ export interface ProfileActionResolutionInput {
   canFriend?: boolean;
   canBlock?: boolean;
   canUnblock?: boolean;
+  blockedByMe?: boolean;
   isMutualBlocked?: boolean;
+  canBookmark?: boolean;
+  canMessage?: boolean;
+  canViewSkpiTranscript?: boolean;
 }
 
 export interface ProfileActionResolution {
   showUnblockBanner: boolean;
   showAddFriendButton: boolean;
   showBlockButton: boolean;
+  showBookmarkButton: boolean;
+  showMessageButton: boolean;
+  showSkpiTranscriptButton: boolean;
   showNeutralUnavailable: boolean;
 }
 
@@ -20,6 +27,9 @@ export function resolveProfileActions(input: ProfileActionResolutionInput): Prof
       showUnblockBanner: false,
       showAddFriendButton: false,
       showBlockButton: false,
+      showBookmarkButton: false,
+      showMessageButton: false,
+      showSkpiTranscriptButton: false,
       showNeutralUnavailable: true,
     };
   }
@@ -29,15 +39,21 @@ export function resolveProfileActions(input: ProfileActionResolutionInput): Prof
       showUnblockBanner: false,
       showAddFriendButton: false,
       showBlockButton: false,
+      showBookmarkButton: false,
+      showMessageButton: false,
+      showSkpiTranscriptButton: Boolean(input.canViewSkpiTranscript),
       showNeutralUnavailable: false,
     };
   }
 
-  if (input.canUnblock) {
+  if (input.canUnblock || input.blockedByMe) {
     return {
       showUnblockBanner: true,
       showAddFriendButton: false,
       showBlockButton: false,
+      showBookmarkButton: false,
+      showMessageButton: false,
+      showSkpiTranscriptButton: false,
       showNeutralUnavailable: false,
     };
   }
@@ -46,6 +62,9 @@ export function resolveProfileActions(input: ProfileActionResolutionInput): Prof
     showUnblockBanner: false,
     showAddFriendButton: Boolean(input.canFriendship && input.canFriend),
     showBlockButton: Boolean(input.canFriendship && input.canBlock),
+    showBookmarkButton: Boolean(input.canBookmark),
+    showMessageButton: Boolean(input.canMessage),
+    showSkpiTranscriptButton: Boolean(input.canViewSkpiTranscript),
     showNeutralUnavailable: false,
   };
 }

@@ -1,6 +1,14 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { UserPlus, Sparkles, ThumbsDown, Check, Clock } from 'lucide-react-native';
+import {
+  UserPlus,
+  Sparkles,
+  ThumbsDown,
+  Check,
+  Clock,
+  Bookmark,
+  MessageSquare,
+} from 'lucide-react-native';
 import { colors } from '../../theme/colors';
 import { RecommendationItem } from '../../api/types';
 import { formatMatchScore, getInitials } from '../../utils/formatting';
@@ -11,6 +19,8 @@ export interface RecommendationCardProps {
   onAddFriend: (userId: number) => void;
   onDismissFeedback?: (recId: number) => void;
   onPressProfile?: (userId: number) => void;
+  onPressBookmark?: (item: RecommendationItem) => void;
+  onPressMessage?: (item: RecommendationItem) => void;
   isAddingFriend?: boolean;
   canAddFriend?: boolean;
   isRequested?: boolean;
@@ -22,6 +32,8 @@ export function RecommendationCard({
   onAddFriend,
   onDismissFeedback,
   onPressProfile,
+  onPressBookmark,
+  onPressMessage,
   isAddingFriend = false,
   canAddFriend = true,
   isRequested: isRequestedProp,
@@ -33,6 +45,7 @@ export function RecommendationCard({
   const matchPct = formatMatchScore(item.score);
   const isFriend = Boolean(isFriendProp || item.friendship_status === 'diterima');
   const isRequested = Boolean(isRequestedProp || item.friendship_status === 'menunggu');
+  const isBookmarked = Boolean(item.is_bookmarked);
 
   return (
     <View style={styles.card}>
@@ -55,11 +68,36 @@ export function RecommendationCard({
           </View>
         </TouchableOpacity>
 
-        <View style={styles.matchBadge}>
-          <Sparkles size={12} color={colors.matchEmeraldText} />
-          <Text style={styles.matchText}>{matchPct} Match</Text>
+        <View style={styles.headerRight}>
+          <View style={styles.matchBadge}>
+            <Sparkles size={12} color={colors.matchEmeraldText} />
+            <Text style={styles.matchText}>{matchPct} Match</Text>
+          </View>
+
+          {Boolean(item.can_bookmark && onPressBookmark) && (
+            <TouchableOpacity
+              onPress={() => onPressBookmark?.(item)}
+              style={[styles.bookmarkBtn, isBookmarked && styles.bookmarkBtnActive]}
+              accessibilityRole="button"
+              accessibilityLabel={isBookmarked ? `Ubah bookmark ${name}` : `Simpan profil ${name}`}
+            >
+              <Bookmark
+                size={16}
+                color={isBookmarked ? colors.primary : '#64748B'}
+                fill={isBookmarked ? colors.primary : 'transparent'}
+              />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
+
+      {Boolean(item.bookmark_note) && (
+        <View style={styles.noteChip}>
+          <Text style={styles.noteChipText} numberOfLines={1}>
+            Catatan: {item.bookmark_note}
+          </Text>
+        </View>
+      )}
 
       {/* Skills */}
       {Boolean(item.complementary_skills && item.complementary_skills.length > 0) && (
@@ -115,6 +153,18 @@ export function RecommendationCard({
             style={styles.addBtn}
           />
         )}
+
+        {Boolean(item.can_message && onPressMessage) && (
+          <Button
+            title="Pesan"
+            variant="outline"
+            size="sm"
+            onPress={() => onPressMessage?.(item)}
+            icon={<MessageSquare size={14} color={colors.primary} />}
+            style={styles.msgBtn}
+          />
+        )}
+
         {Boolean(item.rec_id && onDismissFeedback) && (
           <TouchableOpacity
             activeOpacity={0.7}
@@ -122,7 +172,7 @@ export function RecommendationCard({
             style={styles.dismissBtn}
           >
             <ThumbsDown size={14} color={colors.onSurfaceVariant} />
-            <Text style={styles.dismissText}>Kurang Relevan</Text>
+            <Text style={styles.dismissText}>Kurang</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -183,6 +233,31 @@ const styles = StyleSheet.create({
     color: colors.onSurfaceVariant,
     marginTop: 2,
   },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  bookmarkBtn: {
+    padding: 6,
+    borderRadius: 8,
+    backgroundColor: colors.surfaceContainerLow,
+  },
+  bookmarkBtnActive: {
+    backgroundColor: colors.brand[50],
+  },
+  noteChip: {
+    backgroundColor: '#F1F5F9',
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    marginBottom: 10,
+  },
+  noteChipText: {
+    fontSize: 11.5,
+    color: colors.onSurfaceVariant,
+    fontStyle: 'italic',
+  },
   matchBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -233,7 +308,10 @@ const styles = StyleSheet.create({
   },
   addBtn: {
     flex: 1,
-    marginRight: 8,
+    marginRight: 6,
+  },
+  msgBtn: {
+    marginRight: 4,
   },
   dismissBtn: {
     flexDirection: 'row',

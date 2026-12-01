@@ -10,15 +10,6 @@ import {
   Modal,
 } from 'react-native';
 import {
-  User,
-  LogOut,
-  UserPlus,
-  UserCheck,
-  UserX,
-  Shield,
-  ShieldAlert,
-  ShieldCheck,
-  ChevronRight,
   Mail,
   GraduationCap,
   Calendar,
@@ -28,7 +19,13 @@ import {
   Award,
   CheckCircle2,
   FolderKanban,
+  Users,
+  Shield,
+  ChevronRight,
+  LogOut,
+  FileDown,
 } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { colors } from '../../theme/colors';
 import { apiClient } from '../../api/client';
@@ -40,18 +37,34 @@ import {
   PortfolioPublicResponse,
 } from '../../api/types';
 import { getInitials } from '../../utils/formatting';
+import { resolveProfileActions } from '../../utils/resolveProfileActions';
+import { canAccessTargetSkpiTranscript } from '../../utils/skpiTranscriptHelpers';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Input } from '../../components/common/Input';
+import { EmptyState } from '../../components/common/EmptyState';
 import { BlockedUsersModal } from '../../components/features/BlockedUsersModal';
+import { FriendsModal } from '../../components/features/FriendsModal';
+import { BookmarkNoteModal } from '../../components/features/BookmarkNoteModal';
+import { CollaborationDmModal } from '../../components/features/CollaborationDmModal';
+import { SkpiTranscriptSheet } from '../../components/features/SkpiTranscriptSheet';
+import { ProfileActionBar } from '../../components/profile/ProfileActionBar';
 import { invalidateSocialGraph } from '../../utils/socialSync';
 
 export interface ProfileScreenProps {
   targetUserId?: number | null;
   onBack?: () => void;
+  onNavigateToUserProfile?: (userId: number) => void;
+  onNavigateToChatRoom?: (conversationId: number) => void;
 }
 
-export function ProfileScreen({ targetUserId, onBack }: ProfileScreenProps) {
+export function ProfileScreen({
+  targetUserId,
+  onBack,
+  onNavigateToUserProfile,
+  onNavigateToChatRoom,
+}: ProfileScreenProps) {
+  const insets = useSafeAreaInsets();
   const { user: currentUser, logout } = useAuth();
   const queryClient = useQueryClient();
 
@@ -62,13 +75,19 @@ export function ProfileScreen({ targetUserId, onBack }: ProfileScreenProps) {
   const [bioInput, setBioInput] = useState(currentUser?.bio || '');
   const [kontakUrlInput, setKontakUrlInput] = useState(currentUser?.kontak_url || '');
 
-  // Blocked Users Modal State
+  // Modals State
   const [isBlockedModalOpen, setIsBlockedModalOpen] = useState(false);
+  const [isFriendsModalOpen, setIsFriendsModalOpen] = useState(false);
+  const [isBookmarkModalOpen, setIsBookmarkModalOpen] = useState(false);
+  const [isDmModalOpen, setIsDmModalOpen] = useState(false);
+  const [isSkpiSheetOpen, setIsSkpiSheetOpen] = useState(false);
 
   // 1. Fetch Profile Data
   const {
     data: profileData,
     isLoading,
+    isError: isProfileError,
+    error: profileError,
     refetch,
   } = useQuery<PublicProfileResponse | MyProfileResponse>({
     queryKey: ['user', isOwnProfile ? 'me' : targetUserId],
@@ -139,11 +158,12 @@ export function ProfileScreen({ targetUserId, onBack }: ProfileScreenProps) {
 
   const acceptFriendMutation = useMutation({
     mutationFn: async (friendshipId: number) => {
-      await apiClient.patch(`/friendships/${friendshipId}`, { status: 'accepted' });
+      await apiClient.patch(`/friendships/${friendshipId}`, { status: 'diterima' });
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       Alert.alert('Diterima', 'Anda dan mahasiswa ini sekarang berteman!');
       refetch();
+      await invalidateSocialGraph(queryClient, { targetUserId: targetUserId ?? undefined });
     },
     onError: (err: any) => {
       Alert.alert('Gagal Menerima', err?.message || 'Terjadi kesalahan.');
@@ -265,6 +285,40 @@ export function ProfileScreen({ targetUserId, onBack }: ProfileScreenProps) {
     );
   }
 
+  const profileErrStatus = (profileError as any)?.response?.status;
+  if (!isOwnProfile && isProfileError && profileErrStatus === 404) {
+    const unavailableResolution = resolveProfileActions({
+      isOwnProfile: false,
+      canFriendship: false,
+      isMutualBlocked: true,
+    });
+    if (unavailableResolution.showNeutralUnavailable) {
+      return (
+        <View style={styles.container}>
+          <View style={[styles.headerBar, { paddingTop: Math.max(insets.top, 12) }]}>
+            {Boolean(onBack) ? (
+              <TouchableOpacity onPress={onBack} style={styles.backBtn}>
+                <ArrowLeft size={22} color={colors.onSurface} />
+              </TouchableOpacity>
+            ) : (
+              <View style={{ width: 22 }} />
+            )}
+            <Text style={styles.headerTitle}>Profil Mahasiswa</Text>
+            <View style={{ width: 22 }} />
+          </View>
+          <View style={styles.loadingContainer}>
+            <EmptyState
+              title="Profil Tidak Tersedia"
+              description="Pengguna ini tidak dapat ditemukan atau tidak tersedia saat ini."
+              actionTitle={onBack ? 'Kembali' : undefined}
+              onAction={onBack}
+            />
+          </View>
+        </View>
+      );
+    }
+  }
+
   const userObj = profileData || currentUser;
   const isStudent = userObj?.role === 'mahasiswa';
   const isTargetStudent = isStudent;
@@ -272,13 +326,28 @@ export function ProfileScreen({ targetUserId, onBack }: ProfileScreenProps) {
   const isStaffViewer = currentUser?.role === 'moderator' || currentUser?.role === 'admin';
   const canFriendship = !isOwnProfile && isCurrentStudent && isTargetStudent;
   const otherProfile = !isOwnProfile ? (profileData as PublicProfileResponse) : null;
-  const friendshipStatus = otherProfile?.friendship_status || 'none';
-  const friendshipId = otherProfile?.friendship_id;
+  const canAccessSkpi = canAccessTargetSkpiTranscript(
+    currentUser,
+    userObj
+      ? { user_id: userObj.user_id, role: userObj.role, jurusan: userObj.jurusan }
+      : null
+  );
+  const actionResolution = resolveProfileActions({
+    isOwnProfile,
+    canFriendship,
+    canFriend: otherProfile?.can_friend,
+    canBlock: otherProfile?.can_block,
+    canUnblock: otherProfile?.can_unblock,
+    blockedByMe: otherProfile?.blocked_by_me,
+    canBookmark: otherProfile?.can_bookmark,
+    canMessage: otherProfile?.can_message,
+    canViewSkpiTranscript: canAccessSkpi,
+  });
 
   return (
     <View style={styles.container}>
       {/* Header Bar */}
-      <View style={styles.headerBar}>
+      <View style={[styles.headerBar, { paddingTop: Math.max(insets.top, 12) }]}>
         {!isOwnProfile && Boolean(onBack) ? (
           <TouchableOpacity onPress={onBack} style={styles.backBtn}>
             <ArrowLeft size={22} color={colors.onSurface} />
@@ -363,109 +432,41 @@ export function ProfileScreen({ targetUserId, onBack }: ProfileScreenProps) {
             </TouchableOpacity>
           ) : null}
 
-          {/* Other Profile Actions (Friendship for Students, Block Banner for Blocked, Academic Notice for Staff) */}
+          {/* Extracted Profile Social/Collaboration/Block Action Bar */}
           {!isOwnProfile && (
-            otherProfile?.can_unblock ? (
-              <View style={styles.blockedBanner}>
-                <View style={styles.blockedBannerContent}>
-                  <ShieldAlert size={18} color="#D97706" />
-                  <Text style={styles.blockedBannerText}>
-                    Anda memblokir pengguna ini. Data detail dan linimasa karya disembunyikan.
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  onPress={handleUnblockConfirmation}
-                  style={styles.unblockBannerBtn}
-                  accessibilityLabel="Buka blokir akun ini"
-                  disabled={unblockUserMutation.isPending}
-                >
-                  <Text style={styles.unblockBannerBtnText}>Buka Blokir</Text>
-                </TouchableOpacity>
-              </View>
-            ) : canFriendship ? (
-              <View style={styles.otherActionsRow}>
-                {otherProfile?.can_friend && (
-                  <Button
-                    title="Tambah Teman"
-                    size="sm"
-                    onPress={() => targetUserId && friendRequestMutation.mutate(targetUserId)}
-                    loading={friendRequestMutation.isPending}
-                    icon={<UserPlus size={16} color="#FFFFFF" />}
-                    style={{ flex: 1, marginRight: 8 }}
-                  />
-                )}
+            <ProfileActionBar
+              resolution={actionResolution}
+              otherProfile={otherProfile}
+              targetRole={userObj?.role}
+              targetJurusan={userObj?.jurusan}
+              isCurrentStudent={isCurrentStudent}
+              isStaffViewer={isStaffViewer}
+              isFriendMutationPending={
+                friendRequestMutation.isPending ||
+                cancelOrRemoveFriendMutation.isPending ||
+                acceptFriendMutation.isPending
+              }
+              isUnblockPending={unblockUserMutation.isPending}
+              onAddFriend={() => targetUserId && friendRequestMutation.mutate(targetUserId)}
+              onCancelOrRemoveFriend={(fid) => cancelOrRemoveFriendMutation.mutate(fid)}
+              onAcceptFriend={(fid) => acceptFriendMutation.mutate(fid)}
+              onBlock={handleBlockConfirmation}
+              onUnblock={handleUnblockConfirmation}
+              onBookmark={() => setIsBookmarkModalOpen(true)}
+              onMessage={() => setIsDmModalOpen(true)}
+              onOpenSkpiTranscript={() => setIsSkpiSheetOpen(true)}
+            />
+          )}
 
-                {friendshipStatus === 'pending_sent' && (
-                  <Button
-                    title="Batalkan Permintaan"
-                    variant="outline"
-                    size="sm"
-                    onPress={() => friendshipId && cancelOrRemoveFriendMutation.mutate(friendshipId)}
-                    loading={cancelOrRemoveFriendMutation.isPending}
-                    style={{ flex: 1, marginRight: 8 }}
-                  />
-                )}
-
-                {friendshipStatus === 'pending_received' && (
-                  <Button
-                    title="Terima Pertemanan"
-                    size="sm"
-                    onPress={() => friendshipId && acceptFriendMutation.mutate(friendshipId)}
-                    loading={acceptFriendMutation.isPending}
-                    icon={<UserCheck size={16} color="#FFFFFF" />}
-                    style={{ flex: 1, marginRight: 8 }}
-                  />
-                )}
-
-                {friendshipStatus === 'friends' && (
-                  <Button
-                    title="Hapus Teman"
-                    variant="outline"
-                    size="sm"
-                    onPress={() => friendshipId && cancelOrRemoveFriendMutation.mutate(friendshipId)}
-                    loading={cancelOrRemoveFriendMutation.isPending}
-                    style={{ flex: 1, marginRight: 8 }}
-                  />
-                )}
-
-                {/* Block Button (US-14) */}
-                {otherProfile?.can_block && (
-                  <TouchableOpacity
-                    onPress={handleBlockConfirmation}
-                    style={styles.blockBtn}
-                    activeOpacity={0.7}
-                    accessibilityLabel="Blokir pengguna ini"
-                  >
-                    <ShieldAlert size={16} color={colors.danger} />
-                  </TouchableOpacity>
-                )}
-              </View>
-            ) : (
-              <View style={styles.roleNoticeBanner}>
-                {isStaffViewer && isTargetStudent ? (
-                  <View style={styles.roleNoticeContent}>
-                    <GraduationCap size={16} color={colors.primary} />
-                    <Text style={styles.roleNoticeText}>
-                      Mahasiswa Bimbingan {userObj?.jurusan ? `• ${userObj?.jurusan}` : ''}
-                    </Text>
-                  </View>
-                ) : isCurrentStudent && !isTargetStudent ? (
-                  <View style={styles.roleNoticeContent}>
-                    <ShieldCheck size={16} color={colors.matchEmeraldText} />
-                    <Text style={[styles.roleNoticeText, { color: colors.matchEmeraldText }]}>
-                      {userObj?.role === 'admin' ? 'Administrator Universitas' : `Kaprodi • ${userObj?.jurusan || 'Program Studi'}`}
-                    </Text>
-                  </View>
-                ) : (
-                  <View style={styles.roleNoticeContent}>
-                    <ShieldCheck size={16} color={colors.onSurfaceVariant} />
-                    <Text style={styles.roleNoticeText}>
-                      {userObj?.role === 'admin' ? 'Administrator' : `Koordinator Prodi • ${userObj?.jurusan || ''}`}
-                    </Text>
-                  </View>
-                )}
-              </View>
-            )
+          {isOwnProfile && actionResolution.showSkpiTranscriptButton && (
+            <Button
+              title="Pratinjau & Unduh Transkrip SKPI (PDF)"
+              variant="outline"
+              size="sm"
+              onPress={() => setIsSkpiSheetOpen(true)}
+              icon={<FileDown size={15} color={colors.primary} />}
+              style={{ width: '100%' }}
+            />
           )}
         </View>
 
@@ -581,6 +582,25 @@ export function ProfileScreen({ targetUserId, onBack }: ProfileScreenProps) {
         {/* Own Profile Privacy & Settings Section */}
         {isOwnProfile && (
           <View style={styles.settingsSection}>
+            {isCurrentStudent && (
+              <TouchableOpacity
+                style={styles.settingsItem}
+                onPress={() => setIsFriendsModalOpen(true)}
+                accessibilityLabel="Buka daftar teman dan permintaan pertemanan"
+              >
+                <View style={styles.settingsItemLeft}>
+                  <View style={styles.settingsIconWrapper}>
+                    <Users size={18} color={colors.primary} />
+                  </View>
+                  <View>
+                    <Text style={styles.settingsItemTitle}>Jejaring Teman & Permintaan</Text>
+                    <Text style={styles.settingsItemSub}>Kelola teman dan permohonan masuk</Text>
+                  </View>
+                </View>
+                <ChevronRight size={18} color={colors.onSurfaceVariant} />
+              </TouchableOpacity>
+            )}
+
             <TouchableOpacity
               style={styles.settingsItem}
               onPress={() => setIsBlockedModalOpen(true)}
@@ -663,6 +683,46 @@ export function ProfileScreen({ targetUserId, onBack }: ProfileScreenProps) {
       <BlockedUsersModal
         visible={isBlockedModalOpen}
         onClose={() => setIsBlockedModalOpen(false)}
+      />
+
+      {/* Friends & Requests Modal */}
+      <FriendsModal
+        visible={isFriendsModalOpen}
+        onClose={() => setIsFriendsModalOpen(false)}
+        onSelectUser={(userId) => onNavigateToUserProfile?.(userId)}
+      />
+
+      {/* Bookmark Note Modal */}
+      <BookmarkNoteModal
+        visible={isBookmarkModalOpen}
+        targetUserId={targetUserId ?? null}
+        targetName={userObj?.nama || 'Mahasiswa'}
+        initialIsBookmarked={Boolean(otherProfile?.is_bookmarked)}
+        initialNote={otherProfile?.bookmark_note}
+        onClose={() => setIsBookmarkModalOpen(false)}
+        onChanged={() => refetch()}
+      />
+
+      {/* Collaboration DM Modal */}
+      <CollaborationDmModal
+        visible={isDmModalOpen}
+        recipientId={targetUserId ?? null}
+        recipientName={userObj?.nama || 'Mahasiswa'}
+        recipientProdi={userObj?.jurusan}
+        recipientAngkatan={userObj?.angkatan}
+        messageMode={otherProfile?.message_mode}
+        onClose={() => setIsDmModalOpen(false)}
+        onSuccessConversation={(conversationId) => {
+          setIsDmModalOpen(false);
+          onNavigateToChatRoom?.(conversationId);
+        }}
+      />
+
+      {/* Official SKPI PDF Preview & Download Sheet */}
+      <SkpiTranscriptSheet
+        visible={isSkpiSheetOpen}
+        targetUserId={effectiveUserId ?? null}
+        onClose={() => setIsSkpiSheetOpen(false)}
       />
     </View>
   );

@@ -11,16 +11,19 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import { Award, Plus, Filter, CheckCircle2, Clock, AlertCircle } from 'lucide-react-native';
+import { Award, CheckCircle2, Clock, FileDown } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { colors } from '../../theme/colors';
 import { apiClient } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
 import {
   PortfolioDetailResponse,
   SkpiSummaryResponse,
 } from '../../api/types';
 import { PortfolioItemCard } from '../../components/portfolio/PortfolioItemCard';
 import { CreatePortfolioModal } from './CreatePortfolioModal';
+import { SkpiTranscriptSheet } from '../../components/features/SkpiTranscriptSheet';
 import { EmptyState } from '../../components/common/EmptyState';
 import { Button } from '../../components/common/Button';
 
@@ -31,9 +34,12 @@ export interface PortfolioScreenProps {
 type StatusFilter = 'all' | 'terverifikasi' | 'menunggu_review' | 'draft' | 'ditolak';
 
 export function PortfolioScreen({ onNavigateToDetail }: PortfolioScreenProps) {
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [selectedStatus, setSelectedStatus] = useState<StatusFilter>('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isTranscriptOpen, setIsTranscriptOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PortfolioDetailResponse | null>(null);
 
   // 1. Fetch SKPI Summary
@@ -136,7 +142,7 @@ export function PortfolioScreen({ onNavigateToDetail }: PortfolioScreenProps) {
   ];
 
   const renderHeader = () => (
-    <View style={styles.headerWrapper}>
+    <View style={[styles.headerWrapper, { paddingTop: Math.max(insets.top - 8, 0) }]}>
       {/* SKPI Summary Card */}
       <View style={styles.summaryCard}>
         <View style={styles.summaryTopRow}>
@@ -168,7 +174,7 @@ export function PortfolioScreen({ onNavigateToDetail }: PortfolioScreenProps) {
         </View>
       </View>
 
-      {/* Action Add Button */}
+      {/* Action Add & Official SKPI PDF Preview Buttons */}
       <Button
         title="+ Tambah Karya Portofolio"
         onPress={() => {
@@ -176,6 +182,14 @@ export function PortfolioScreen({ onNavigateToDetail }: PortfolioScreenProps) {
           setIsModalOpen(true);
         }}
         style={styles.addPortBtn}
+      />
+
+      <Button
+        title="Pratinjau & Unduh Transkrip SKPI (PDF)"
+        variant="outline"
+        onPress={() => setIsTranscriptOpen(true)}
+        icon={<FileDown size={16} color={colors.primary} />}
+        style={styles.pdfBtn}
       />
 
       {/* Filter Tabs */}
@@ -276,6 +290,12 @@ export function PortfolioScreen({ onNavigateToDetail }: PortfolioScreenProps) {
           }}
         />
       </Modal>
+
+      <SkpiTranscriptSheet
+        visible={isTranscriptOpen}
+        targetUserId={user?.user_id ?? null}
+        onClose={() => setIsTranscriptOpen(false)}
+      />
     </View>
   );
 }
@@ -360,7 +380,10 @@ const styles = StyleSheet.create({
     color: colors.onSurfaceVariant,
   },
   addPortBtn: {
-    marginBottom: 12,
+    marginBottom: 8,
+  },
+  pdfBtn: {
+    marginBottom: 14,
   },
   filterScroll: {
     gap: 8,
