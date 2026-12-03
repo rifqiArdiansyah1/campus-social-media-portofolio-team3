@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api";
+import type { CollaborationMessageMode } from "@/types/api";
 
 export interface SearchSkillItem {
   skill_id: number;
@@ -17,6 +18,11 @@ export interface StudentSearchResult {
   skills: SearchSkillItem[];
   friendship_status: string | null;
   is_self?: boolean;
+  can_bookmark?: boolean;
+  is_bookmarked?: boolean;
+  bookmark_note?: string | null;
+  can_message?: boolean;
+  message_mode?: CollaborationMessageMode;
   created_at: string;
 }
 

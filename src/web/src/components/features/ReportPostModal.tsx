@@ -16,15 +16,27 @@ import {
   Info,
   HelpCircle,
   Check,
+  Lock,
 } from "lucide-react";
 import { apiClient } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import { REPORT_CATEGORIES, ReportCategoryValue } from "@/lib/reportCategories";
+import {
+  buildReportCreatePayload,
+  ReportTargetType,
+  validateReportInput,
+} from "@/lib/reportValidation";
 
 export interface ReportPostModalProps {
   isOpen: boolean;
-  postId: number | null;
+  /** Legacy prop untuk laporan postingan (v1 backward-compatible) */
+  postId?: number | null;
   postAuthorName?: string;
+  /** Props polimorfik v2 */
+  targetType?: ReportTargetType;
+  targetId?: number | null;
+  targetAuthorName?: string;
+  targetSnippet?: string | null;
   onClose: () => void;
   onSuccess?: () => void;
 }
@@ -38,10 +50,26 @@ const CATEGORY_ICONS: Record<ReportCategoryValue, React.ComponentType<{ classNam
   lainnya: HelpCircle,
 };
 
+const TARGET_TITLES: Record<ReportTargetType, string> = {
+  post: "Laporkan Postingan",
+  comment: "Laporkan Komentar",
+  message: "Laporkan Pesan DM",
+};
+
+const TARGET_NOUNS: Record<ReportTargetType, string> = {
+  post: "postingan",
+  comment: "komentar",
+  message: "pesan",
+};
+
 export function ReportPostModal({
   isOpen,
   postId,
   postAuthorName,
+  targetType,
+  targetId,
+  targetAuthorName,
+  targetSnippet,
   onClose,
   onSuccess,
 }: ReportPostModalProps) {
@@ -52,16 +80,15 @@ export function ReportPostModal({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
 
+  const effectiveType: ReportTargetType = targetType ?? "post";
+  const effectiveId = targetId ?? postId ?? null;
+  const effectiveAuthor = targetAuthorName ?? postAuthorName;
+  const isLegacyPostMode = !targetType;
+
   const selectedCategoryItem = REPORT_CATEGORIES.find((c) => c.value === kategori);
   const isReasonRequired = selectedCategoryItem?.requiresReason ?? false;
-  const trimmedAlasan = alasan.trim();
-
-  // Validasi: Wajib min 5 karakter jika kategori 'lainnya', atau jika user sudah mengetik teks pada kategori lain
-  const isTooShort = isReasonRequired
-    ? trimmedAlasan.length < 5
-    : alasan.length > 0 && trimmedAlasan.length < 5;
-  const isTooLong = alasan.length > 1000;
-  const isSubmitDisabled = isSubmitting || isTooShort || isTooLong;
+  const validation = validateReportInput(kategori, alasan);
+  const isSubmitDisabled = isSubmitting || !validation.isValid;
 
   const resetForm = () => {
     setKategori("konten_tidak_pantas");
@@ -79,17 +106,21 @@ export function ReportPostModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!postId || isSubmitDisabled) return;
+    if (!effectiveId || isSubmitDisabled) return;
 
     try {
       setIsSubmitting(true);
       setErrorMessage(null);
 
-      await apiClient.post("/reports", {
-        post_id: postId,
-        kategori_laporan: kategori,
-        alasan: trimmedAlasan || undefined,
+      const payload = buildReportCreatePayload({
+        targetType,
+        targetId: effectiveId,
+        kategori,
+        alasan,
+        legacyPostMode: isLegacyPostMode,
       });
+
+      await apiClient.post("/reports", payload);
 
       setIsSuccess(true);
       if (onSuccess) onSuccess();
@@ -98,10 +129,11 @@ export function ReportPostModal({
       const status = err.response?.status;
       const code = err.response?.data?.code;
       const detail = err.response?.data?.detail;
+      const noun = TARGET_NOUNS[effectiveType];
 
       if (code === "DUPLICATE_ACTIVE_REPORT" || status === 409) {
         setErrorMessage(
-          "Anda sudah memiliki laporan aktif untuk postingan ini yang sedang ditinjau."
+          `Anda sudah memiliki laporan aktif untuk ${noun} ini yang sedang ditinjau.`
         );
         if (onSuccess) onSuccess();
       } else if (code === "REPORT_RATE_LIMIT_EXCEEDED" || status === 429) {
@@ -109,9 +141,14 @@ export function ReportPostModal({
           "Batas pelaporan maksimal (20 laporan per 24 jam) tercapai. Silakan coba lagi besok."
         );
       } else if (code === "SELF_REPORT_NOT_ALLOWED" || status === 422) {
-        setErrorMessage(detail || "Anda tidak dapat melaporkan postingan milik sendiri.");
-      } else if (code === "POST_NOT_FOUND" || status === 404) {
-        setErrorMessage("Postingan ini telah dihapus atau tidak tersedia lagi.");
+        setErrorMessage(detail || `Anda tidak dapat melaporkan ${noun} milik sendiri.`);
+      } else if (
+        code === "POST_NOT_FOUND" ||
+        code === "COMMENT_NOT_FOUND" ||
+        code === "MESSAGE_NOT_FOUND" ||
+        status === 404
+      ) {
+        setErrorMessage(`${noun.charAt(0).toUpperCase() + noun.slice(1)} ini telah dihapus atau tidak tersedia lagi.`);
       } else if (status === 401) {
         setErrorMessage("Sesi Anda telah kedaluwarsa. Silakan masuk kembali.");
       } else {
@@ -138,19 +175,19 @@ export function ReportPostModal({
     }
   };
 
+  const noun = TARGET_NOUNS[effectiveType];
+
   return (
     <Dialog open={isOpen} onClose={handleClose} className="relative z-50">
-      {/* Backdrop with subtle blur */}
       <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" />
 
       <div className="fixed inset-0 z-10 w-screen overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
         <DialogPanel className="w-full max-w-xl transform overflow-hidden rounded-2xl bg-white p-6 text-left shadow-xl transition-all border border-slate-200">
-          {/* Header */}
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2 text-rose-600">
               <Flag className="w-5 h-5 flex-shrink-0" />
               <DialogTitle className="text-base font-bold text-slate-900 font-heading">
-                Laporkan Postingan
+                {TARGET_TITLES[effectiveType]}
               </DialogTitle>
             </div>
             <button
@@ -165,7 +202,6 @@ export function ReportPostModal({
           </div>
 
           {isSuccess ? (
-            /* In-Modal Success State */
             <div
               className="py-6 flex flex-col items-center text-center space-y-3"
               aria-live="polite"
@@ -178,8 +214,8 @@ export function ReportPostModal({
               </h3>
               <p className="text-xs text-slate-600 max-w-md leading-relaxed font-body">
                 Laporan Anda telah masuk ke antrean moderasi program studi. Anda akan menerima
-                notifikasi di lonceng saat tim moderasi menyelesaikan evaluasi. Postingan ini telah
-                disembunyikan dari linimasa Anda.
+                notifikasi di lonceng saat tim moderasi menyelesaikan evaluasi. Konten {noun} ini
+                telah disembunyikan dari tampilan Anda.
               </p>
               <p className="text-[11px] text-slate-400 font-body">
                 Ingin membatasi interaksi dengan akun ini? Anda dapat mengatur blokir melalui profil
@@ -196,30 +232,46 @@ export function ReportPostModal({
               </div>
             </div>
           ) : (
-            /* Report Form */
             <>
-              {postAuthorName && (
+              {effectiveAuthor && (
                 <p className="mt-3 text-xs text-slate-600 font-body">
-                  Melaporkan postingan dari{" "}
-                  <span className="font-semibold text-slate-900">{postAuthorName}</span>.
+                  Melaporkan {noun} dari{" "}
+                  <span className="font-semibold text-slate-900">{effectiveAuthor}</span>.
                 </p>
               )}
 
-              {/* Factual Privacy Reassurance Callout */}
+              {targetSnippet && (
+                <div className="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 italic line-clamp-2">
+                  &quot;{targetSnippet}&quot;
+                </div>
+              )}
+
+              {effectiveType === "message" && (
+                <div className="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+                  <Lock className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold">Audit Privasi Pesan DM</p>
+                    <p className="text-[11px] text-amber-800 leading-relaxed mt-0.5">
+                      Saat melapor pesan DM, hanya cuplikan pesan terlapor beserta hingga 2 pesan di
+                      sekitarnya yang dilampirkan ke staf kampus sebagai konteks audit (bukan seluruh
+                      kotak masuk Anda).
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <div className="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
                 <div className="flex items-center gap-1.5 font-semibold text-slate-800">
                   <ShieldCheck className="w-4 h-4 text-primary flex-shrink-0" />
                   <span>Kerahasiaan Pelaporan</span>
                 </div>
                 <p className="text-[11px] text-slate-600 leading-relaxed font-body">
-                  Identitas Anda <strong>tidak ditampilkan</strong> kepada pemilik postingan.
-                  Moderator program studi (Kaprodi) dan admin kampus dapat melihat identitas pelapor
-                  guna verifikasi dan penegakan tata tertib akademik. Postingan tetap dapat dilihat
-                  orang lain sampai proses peninjauan selesai.
+                  Identitas Anda <strong>tidak ditampilkan</strong> kepada pemilik {noun}. Moderator
+                  program studi (Kaprodi) dan admin kampus dapat melihat identitas pelapor guna
+                  verifikasi dan penegakan tata tertib akademik.
                 </p>
               </div>
 
-              {/* Error Message Box */}
               {errorMessage && (
                 <div
                   className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2"
@@ -231,7 +283,6 @@ export function ReportPostModal({
               )}
 
               <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-                {/* 6 Radio Cards Categories */}
                 <div className="space-y-2">
                   <label
                     id="category-heading"
@@ -294,7 +345,6 @@ export function ReportPostModal({
                   </div>
                 </div>
 
-                {/* Optional/Required Reason Textarea */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label
@@ -308,13 +358,7 @@ export function ReportPostModal({
                         <span className="text-slate-400 font-normal text-[11px]">(Opsional)</span>
                       )}
                     </label>
-                    <span
-                      className={`text-[10px] font-mono ${
-                        isTooLong || (isReasonRequired && alasan.length > 0 && trimmedAlasan.length < 5)
-                          ? "text-rose-600 font-semibold"
-                          : "text-slate-400"
-                      }`}
-                    >
+                    <span className="text-[10px] text-slate-400 font-mono">
                       {alasan.length}/1000
                     </span>
                   </div>
@@ -322,46 +366,50 @@ export function ReportPostModal({
                     id="alasan-laporan"
                     rows={3}
                     value={alasan}
-                    onChange={(e) => setAlasan(e.target.value)}
-                    disabled={isSubmitting}
-                    maxLength={1000}
+                    onChange={(e) => {
+                      setAlasan(e.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
                     placeholder={
                       selectedCategoryItem?.placeholder ||
-                      "Jelaskan secara spesifik bagian konten yang melanggar pedoman etika kampus..."
+                      "Jelaskan alasan pelaporan pelanggaran etika..."
                     }
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all resize-none font-body"
+                    className={`w-full text-xs p-3 rounded-xl border focus:outline-none focus:ring-2 transition-colors ${
+                      validation.isTooShort || validation.isTooLong
+                        ? "border-rose-300 focus:ring-rose-500 bg-rose-50/20"
+                        : "border-slate-200 focus:ring-primary bg-white"
+                    }`}
                   />
-                  {isReasonRequired && (
-                    <p className="mt-1 text-[11px] text-slate-500">
-                      Kategori &quot;Lainnya&quot; membutuhkan keterangan minimal 5 karakter agar
-                      dapat dievaluasi oleh Kaprodi.
+                  {validation.isTooShort && (
+                    <p className="mt-1 text-[11px] text-rose-600 font-medium">
+                      {isReasonRequired
+                        ? "Mohon tuliskan penjelasan minimal 5 karakter untuk kategori Lainnya."
+                        : "Jika mengisi keterangan tambahan, mohon tulis minimal 5 karakter."}
+                    </p>
+                  )}
+                  {validation.isTooLong && (
+                    <p className="mt-1 text-[11px] text-rose-600 font-medium">
+                      Alasan tidak boleh melebihi 1000 karakter.
                     </p>
                   )}
                 </div>
 
-                {/* Footer Action Buttons */}
-                <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
                   <button
                     type="button"
                     onClick={handleClose}
                     disabled={isSubmitting}
-                    className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitDisabled}
-                    className="px-5 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-all shadow-xs flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
                   >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Mengirim...</span>
-                      </>
-                    ) : (
-                      <span>Kirim Laporan</span>
-                    )}
+                    {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>Kirim Laporan</span>
                   </button>
                 </div>
               </form>

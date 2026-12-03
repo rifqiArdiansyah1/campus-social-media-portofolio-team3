@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { useParams, useRouter } from "next/navigation";
+import React, { Suspense, useState, useEffect, useCallback, useRef } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   AlertTriangle,
@@ -11,19 +12,24 @@ import {
   FolderOpen,
   Sparkles,
 } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { apiClient } from "@/lib/api";
+import { getApiErrorMessage } from "@/lib/utils";
+import {
+  createPostLikeIntentTracker,
+  executeOptimisticPostLike,
+} from "@/lib/likeSync";
 import { PostCard, PostViewModel } from "@/components/features/PostCard";
 import { ReportPostModal } from "@/components/features/ReportPostModal";
 import { TakedownPostModal } from "@/components/features/TakedownPostModal";
+import { PostLikersModal } from "@/components/features/PostLikersModal";
+import { CommentThreadSection } from "@/components/feed/CommentThreadSection";
 import { EmptyState } from "@/components/common/EmptyState";
+import { RecommendationCard } from "@/components/explore/RecommendationCard";
 import {
-  RecommendationCard,
-} from "@/components/explore/RecommendationCard";
-import {
-  CollaborationModal,
-} from "@/components/explore/CollaborationModal";
+  CollaborationDmModal,
+  CollaborationDmTarget,
+} from "@/components/features/CollaborationDmModal";
 import {
   RecommendationItem,
   getRecommendationsForPost,
@@ -58,30 +64,47 @@ interface PostDetailApi {
   can_report: boolean;
   can_edit: boolean;
   reported_by_me?: boolean;
+  likes_count?: number;
+  comments_count?: number;
+  is_liked?: boolean;
+  can_like?: boolean;
+  can_comment?: boolean;
+  can_message_author?: boolean;
 }
 
-export default function PostDetailPage() {
+function PostDetailContent() {
   const params = useParams();
   const router = useRouter();
-  const { user } = useAuth();
+  const searchParams = useSearchParams();
   const toast = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+  const queryClient = useQueryClient();
+  const likeIntentTrackerRef = useRef(createPostLikeIntentTracker());
 
   const postId = params?.id as string;
+  const focusCommentRaw = searchParams?.get("focusCommentId");
+  const focusCommentId =
+    focusCommentRaw && Number.isFinite(Number(focusCommentRaw))
+      ? Number(focusCommentRaw)
+      : null;
 
   const [post, setPost] = useState<PostViewModel | null>(null);
   const [rawPost, setRawPost] = useState<PostDetailApi | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
-  // Modals state
   const [reportingPostId, setReportingPostId] = useState<number | null>(null);
   const [takedownPostId, setTakedownPostId] = useState<number | null>(null);
+  const [likersOpen, setLikersOpen] = useState(false);
 
-  // US-08: AI Recommendation state for recruitment post
   const [postRecs, setPostRecs] = useState<RecommendationItem[]>([]);
   const [isLoadingPostRecs, setIsLoadingPostRecs] = useState(false);
   const [isFallbackPostRecs, setIsFallbackPostRecs] = useState(false);
-  const [selectedCollabCandidate, setSelectedCollabCandidate] = useState<RecommendationItem | null>(null);
+  const [dmTarget, setDmTarget] = useState<CollaborationDmTarget | null>(null);
+
+  const scrollToCommentsHash =
+    typeof window !== "undefined" && window.location?.hash === "#comments";
 
   const fetchPost = useCallback(async () => {
     if (!postId) return;
@@ -111,23 +134,28 @@ export default function PostDetailPage() {
         can_delete: data.is_owner && !data.is_deleted,
         can_edit: data.can_edit,
         reported_by_me: Boolean(data.reported_by_me),
+        likes_count: data.likes_count ?? 0,
+        comments_count: data.comments_count ?? 0,
+        is_liked: Boolean(data.is_liked),
+        can_like: data.can_like ?? data.status === "tayang",
+        can_comment: data.can_comment ?? data.status === "tayang",
+        can_message_author: Boolean(data.can_message_author),
       });
     } catch (err: any) {
       if (err.response?.status === 404) {
         setNotFound(true);
       } else {
-        toast.error(err.response?.data?.detail || "Gagal memuat postingan.");
+        toastRef.current.error(err.response?.data?.detail || "Gagal memuat postingan.");
       }
     } finally {
       setIsLoading(false);
     }
-  }, [postId, toast]);
+  }, [postId]);
 
   useEffect(() => {
     fetchPost();
   }, [fetchPost]);
 
-  // US-08: Fetch AI collaborator recommendations for recruiting post owner
   useEffect(() => {
     if (post && post.is_owner && post.tipe === "cari_anggota") {
       setIsLoadingPostRecs(true);
@@ -145,16 +173,30 @@ export default function PostDetailPage() {
     }
   }, [post]);
 
-  const handleLike = () => {
-    toast.info("Fitur apresiasi / suka akan hadir di pembaruan linimasa.");
-  };
+  const applyLikePatch = useCallback((pid: number, liked: boolean, count: number) => {
+    setPost((prev) =>
+      prev && prev.id === pid ? { ...prev, is_liked: liked, likes_count: count } : prev
+    );
+  }, []);
 
-  const handleTakedown = (id: number) => {
-    setTakedownPostId(id);
-  };
+  const handleLike = async (pid: number) => {
+    if (!post || post.can_like === false) return;
+    const previousLiked = Boolean(post.is_liked);
+    const previousCount = post.likes_count ?? 0;
 
-  const handleReport = (id: number) => {
-    setReportingPostId(id);
+    try {
+      await executeOptimisticPostLike({
+        postId: pid,
+        nextLiked: !previousLiked,
+        previousLiked,
+        previousCount,
+        tracker: likeIntentTrackerRef.current,
+        queryClient,
+        applyStatePatch: applyLikePatch,
+      });
+    } catch (err) {
+      toastRef.current.error(getApiErrorMessage(err, "Gagal memperbarui apresiasi postingan."));
+    }
   };
 
   const handleDelete = async (id: number) => {
@@ -172,7 +214,6 @@ export default function PostDetailPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 py-2">
-      {/* Back button */}
       <div>
         <Link
           href="/home"
@@ -198,7 +239,6 @@ export default function PostDetailPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {/* Moderation Revision Notice for Post Author */}
           {post.is_owner && rawPost?.status === "revisi" && post.moderation_note && (
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2">
               <div className="flex items-center gap-2">
@@ -213,14 +253,11 @@ export default function PostDetailPage() {
             </div>
           )}
 
-          {/* Moderation Rejection Notice for Post Author */}
           {post.is_owner && rawPost?.status === "ditolak" && post.moderation_note && (
             <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 space-y-2">
               <div className="flex items-center gap-2">
                 <XCircle className="w-5 h-5 text-rose-600 flex-shrink-0" />
-                <h3 className="text-sm font-bold font-heading">
-                  Postingan Ditolak
-                </h3>
+                <h3 className="text-sm font-bold font-heading">Postingan Ditolak</h3>
               </div>
               <p className="text-xs text-rose-800 leading-relaxed font-body">
                 {post.moderation_note}
@@ -228,20 +265,48 @@ export default function PostDetailPage() {
             </div>
           )}
 
-          {/* Post Card */}
           <PostCard
             post={post}
             onLike={handleLike}
-            onComment={() => toast.info("Fitur komentar akan diaktifkan pada modul interaksi.")}
-            onTakedown={handleTakedown}
-            onReport={handleReport}
+            onOpenLikes={() => setLikersOpen(true)}
+            onComment={() => {
+              document.getElementById("post-comment-composer")?.focus();
+            }}
+            onMessageAuthor={(p) =>
+              setDmTarget({
+                userId: p.author_id,
+                nama: p.author_name,
+                jurusan: p.author_jurusan,
+                contextType: "post",
+                contextRefId: p.id,
+                contextTitle: p.konten.slice(0, 80),
+              })
+            }
+            onTakedown={(id) => setTakedownPostId(id)}
+            onReport={(id) => setReportingPostId(id)}
             onDelete={handleDelete}
             onEdit={() => {
               toast.info(`Membuka mode perbaikan postingan #${post.id}.`);
             }}
           />
 
-          {/* US-08: AI Candidates Recommendation for Recruitment Post Owner */}
+          <CommentThreadSection
+            postId={post.id}
+            canComment={Boolean(post.can_comment)}
+            focusCommentId={focusCommentId}
+            scrollToCommentsOnMount={scrollToCommentsHash}
+            onCommentsCountDelta={(delta) =>
+              setPost((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      comments_count: Math.max(0, (prev.comments_count ?? 0) + delta),
+                    }
+                  : prev
+              )
+            }
+          />
+
           {post.is_owner && post.tipe === "cari_anggota" && (
             <section className="pt-6 border-t border-border-subtle space-y-4">
               <div className="flex items-center gap-2">
@@ -266,7 +331,17 @@ export default function PostDetailPage() {
                       key={rec.user_id}
                       item={rec}
                       isFallback={isFallbackPostRecs}
-                      onCollaborationInvite={(c) => setSelectedCollabCandidate(c)}
+                      onCollaborationInvite={(c) =>
+                        setDmTarget({
+                          userId: Number(c.user_id),
+                          nama: c.name || `Mahasiswa #${c.user_id}`,
+                          jurusan: c.department,
+                          messageMode: c.message_mode,
+                          contextType: "post",
+                          contextRefId: post.id,
+                          contextTitle: post.konten.slice(0, 80),
+                        })
+                      }
                     />
                   ))}
                 </div>
@@ -280,14 +355,22 @@ export default function PostDetailPage() {
         </div>
       )}
 
-      {/* Collaboration Modal */}
-      <CollaborationModal
-        isOpen={selectedCollabCandidate !== null}
-        candidate={selectedCollabCandidate}
-        onClose={() => setSelectedCollabCandidate(null)}
-      />
+      {dmTarget && (
+        <CollaborationDmModal
+          isOpen={true}
+          recipient={dmTarget}
+          onClose={() => setDmTarget(null)}
+        />
+      )}
 
-      {/* Report Modal */}
+      {likersOpen && post && (
+        <PostLikersModal
+          isOpen={true}
+          postId={post.id}
+          onClose={() => setLikersOpen(false)}
+        />
+      )}
+
       <ReportPostModal
         isOpen={reportingPostId !== null}
         postId={reportingPostId}
@@ -298,7 +381,6 @@ export default function PostDetailPage() {
         }}
       />
 
-      {/* Takedown Modal */}
       <TakedownPostModal
         isOpen={takedownPostId !== null}
         postId={takedownPostId}
@@ -308,5 +390,20 @@ export default function PostDetailPage() {
         }}
       />
     </div>
+  );
+}
+
+export default function PostDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-12 text-center">
+          <Loader2 className="w-8 h-8 text-primary animate-spin mx-auto mb-3" />
+          <p className="text-xs text-slate-500">Memuat detail postingan...</p>
+        </div>
+      }
+    >
+      <PostDetailContent />
+    </Suspense>
   );
 }

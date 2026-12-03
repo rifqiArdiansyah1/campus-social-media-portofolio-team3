@@ -1,38 +1,35 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { apiClient } from "@/lib/api";
+import { getApiErrorMessage } from "@/lib/utils";
+import {
+  createPostLikeIntentTracker,
+  executeOptimisticPostLike,
+} from "@/lib/likeSync";
 import { PostCard, PostViewModel } from "@/components/features/PostCard";
 import { CreatePostCard } from "@/components/features/CreatePostCard";
-import { FriendRequestWidget, FriendRequestItem } from "@/components/features/FriendRequestWidget";
+import { FriendRequestItem } from "@/components/features/FriendRequestWidget";
 import { DashboardReviewAlert } from "@/components/dashboard/DashboardReviewAlert";
-import { MySkpiSummaryWidget } from "@/components/dashboard/MySkpiSummaryWidget";
-import { MiniAiRecommendationWidget } from "@/components/dashboard/MiniAiRecommendationWidget";
+import { FeedScopeTabs, FeedScopeTab } from "@/components/home/FeedScopeTabs";
+import { HomeSidebar } from "@/components/home/HomeSidebar";
 import { ReportPostModal } from "@/components/features/ReportPostModal";
 import { TakedownPostModal } from "@/components/features/TakedownPostModal";
+import { PostLikersModal } from "@/components/features/PostLikersModal";
+import {
+  CollaborationDmModal,
+  CollaborationDmTarget,
+} from "@/components/features/CollaborationDmModal";
 import { EmptyState } from "@/components/common/EmptyState";
 import {
   getDashboardSummary,
-  StudentDashboardSummary,
   ModeratorDashboardSummary,
   AdminDashboardSummary,
 } from "@/services/dashboardService";
-import {
-  Sparkles,
-  Compass,
-  Users,
-  UserCheck,
-  Loader2,
-  FolderOpen,
-  GraduationCap,
-  ShieldCheck,
-  ArrowRight,
-  Bell,
-} from "lucide-react";
+import { Sparkles, Loader2, FolderOpen, Bell } from "lucide-react";
 
 interface PostSkillApi {
   skill_id: number;
@@ -63,6 +60,12 @@ interface PostDetailApi {
   can_report: boolean;
   can_edit: boolean;
   reported_by_me?: boolean;
+  likes_count?: number;
+  comments_count?: number;
+  is_liked?: boolean;
+  can_like?: boolean;
+  can_comment?: boolean;
+  can_message_author?: boolean;
 }
 
 interface PostFeedApiResponse {
@@ -104,9 +107,12 @@ function mapApiToViewModel(item: PostDetailApi): PostViewModel {
     can_delete: false,
     can_edit: item.can_edit,
     reported_by_me: Boolean(item.reported_by_me),
-    likes_count: 0,
-    comments_count: 0,
-    is_liked: false,
+    likes_count: item.likes_count ?? 0,
+    comments_count: item.comments_count ?? 0,
+    is_liked: Boolean(item.is_liked),
+    can_like: item.can_like ?? item.status === "tayang",
+    can_comment: item.can_comment ?? item.status === "tayang",
+    can_message_author: Boolean(item.can_message_author),
   };
 }
 
@@ -116,14 +122,13 @@ export default function HomePage() {
   const toastRef = useRef(toast);
   toastRef.current = toast;
   const queryClient = useQueryClient();
+  const likeIntentTrackerRef = useRef(createPostLikeIntentTracker());
 
-  // Role helpers
   const isStudent = user?.role === "mahasiswa";
   const isModerator = user?.role === "moderator";
   const isAdmin = user?.role === "admin";
   const isStaff = isModerator || isAdmin;
 
-  // Unified Dashboard Summary Query
   const { data: summary, isLoading: isSummaryLoading } = useQuery({
     queryKey: ["dashboard", "summary"],
     queryFn: getDashboardSummary,
@@ -131,18 +136,18 @@ export default function HomePage() {
     retry: 1,
   });
 
-  const [activeTab, setActiveTab] = useState<"all" | "friends" | "recruiting" | "prodi">("all");
+  const [activeTab, setActiveTab] = useState<FeedScopeTab>("all");
   const [posts, setPosts] = useState<PostViewModel[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
 
-  // M08 Modals
   const [reportModalPost, setReportModalPost] = useState<{ id: number; authorName: string } | null>(null);
   const [takedownModalPost, setTakedownModalPost] = useState<{ id: number; authorName: string } | null>(null);
+  const [likersPostId, setLikersPostId] = useState<number | null>(null);
+  const [dmTarget, setDmTarget] = useState<CollaborationDmTarget | null>(null);
 
-  // Unified Incoming Friend Requests Query (Mahasiswa Only)
   const { data: friendRequests = [], isLoading: isLoadingRequests } = useQuery<FriendRequestItem[]>({
     queryKey: ["friendships", "incoming"],
     queryFn: async () => {
@@ -163,7 +168,7 @@ export default function HomePage() {
   });
 
   const fetchFeed = useCallback(
-    async (scope: "all" | "friends" | "recruiting" | "prodi", cursor?: string | null) => {
+    async (scope: FeedScopeTab, cursor?: string | null) => {
       try {
         if (!cursor) {
           setIsLoading(true);
@@ -219,18 +224,34 @@ export default function HomePage() {
     }
   };
 
-  const handleLike = (postId: number) => {
+  const applyLikePatch = useCallback((postId: number, liked: boolean, count: number) => {
     setPosts((prev) =>
       prev.map((p) =>
-        p.id === postId
-          ? {
-              ...p,
-              is_liked: !p.is_liked,
-              likes_count: (p.likes_count ?? 0) + (p.is_liked ? -1 : 1),
-            }
-          : p
+        p.id === postId ? { ...p, is_liked: liked, likes_count: count } : p
       )
     );
+  }, []);
+
+  const handleLike = async (postId: number) => {
+    const target = posts.find((p) => p.id === postId);
+    if (!target || target.can_like === false) return;
+
+    const previousLiked = Boolean(target.is_liked);
+    const previousCount = target.likes_count ?? 0;
+
+    try {
+      await executeOptimisticPostLike({
+        postId,
+        nextLiked: !previousLiked,
+        previousLiked,
+        previousCount,
+        tracker: likeIntentTrackerRef.current,
+        queryClient,
+        applyStatePatch: applyLikePatch,
+      });
+    } catch (err) {
+      toastRef.current.error(getApiErrorMessage(err, "Gagal memperbarui apresiasi postingan."));
+    }
   };
 
   const handleTakedown = (postId: number) => {
@@ -270,14 +291,11 @@ export default function HomePage() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-      {/* Main Column */}
       <section className="lg:col-span-2 space-y-5">
-        {/* Role-Adaptive Alert Banner for Moderator & Admin */}
         {summary && isStaff && (
           <DashboardReviewAlert summary={summary as ModeratorDashboardSummary | AdminDashboardSummary} />
         )}
 
-        {/* Welcome Greeting Banner */}
         <div className="p-6 rounded-2xl bg-gradient-to-r from-primary to-primary-container text-white shadow-sm flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -302,7 +320,6 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Student Unread Notifications Alert Pill */}
           {isStudent && summary && summary.role === "mahasiswa" && summary.unread_notifications_count > 0 && (
             <div
               data-testid="student-unread-notifs-pill"
@@ -314,71 +331,15 @@ export default function HomePage() {
           )}
         </div>
 
-        {/* Quick Post Card Widget (Allowed for all authenticated users) */}
         <CreatePostCard onPostCreated={handlePostCreated} />
 
-        {/* Feed Scope Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-border-subtle pb-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab("all")}
-            className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-all ${
-              activeTab === "all"
-                ? "bg-primary text-white shadow-sm"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            <Compass className="w-3.5 h-3.5" />
-            <span>Semua</span>
-          </button>
+        <FeedScopeTabs
+          activeTab={activeTab}
+          isStudent={isStudent}
+          hasJurusan={Boolean(user?.jurusan)}
+          onChangeTab={setActiveTab}
+        />
 
-          {/* Prodi Saya Tab: For users with configured jurusan (Mahasiswa & Moderator) */}
-          {Boolean(user?.jurusan) && (
-            <button
-              type="button"
-              onClick={() => setActiveTab("prodi")}
-              className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-all ${
-                activeTab === "prodi"
-                  ? "bg-primary text-white shadow-sm"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
-            >
-              <GraduationCap className="w-3.5 h-3.5" />
-              <span>Prodi Saya</span>
-            </button>
-          )}
-
-          {/* Student Only: Teman Tab */}
-          {isStudent && (
-            <button
-              type="button"
-              onClick={() => setActiveTab("friends")}
-              className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-all ${
-                activeTab === "friends"
-                  ? "bg-primary text-white shadow-sm"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>Teman</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("recruiting")}
-            className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-all ${
-              activeTab === "recruiting"
-                ? "bg-recruiting-coral text-white shadow-sm"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            <UserCheck className="w-3.5 h-3.5" />
-            <span>Rekrutmen Tim</span>
-          </button>
-        </div>
-
-        {/* Post List or States */}
         {isLoading ? (
           <div className="space-y-4 py-8">
             {[1, 2, 3].map((i) => (
@@ -427,8 +388,19 @@ export default function HomePage() {
               <PostCard
                 key={post.id}
                 post={post}
+                detailHref={`/posts/${post.id}#comments`}
                 onLike={handleLike}
-                onComment={() => toast.info("Fitur komentar akan diaktifkan pada modul interaksi.")}
+                onOpenLikes={(pid) => setLikersPostId(pid)}
+                onMessageAuthor={(p) =>
+                  setDmTarget({
+                    userId: p.author_id,
+                    nama: p.author_name,
+                    jurusan: p.author_jurusan,
+                    contextType: "post",
+                    contextRefId: p.id,
+                    contextTitle: p.konten.slice(0, 80),
+                  })
+                }
                 onTakedown={handleTakedown}
                 onReport={handleReport}
                 onEdit={(p) => {
@@ -437,7 +409,6 @@ export default function HomePage() {
               />
             ))}
 
-            {/* Keyset Load More Button */}
             {hasMore && (
               <div className="pt-2 flex justify-center">
                 <button
@@ -455,69 +426,17 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Side Widgets Column */}
-      <aside className="space-y-5">
-        {/* STUDENT VIEW: Friend Requests, Mini AI Matchmaker, SKPI Summary */}
-        {isStudent && (
-          <>
-            <FriendRequestWidget
-              requests={friendRequests}
-              onAccept={handleAcceptFriend}
-              onReject={handleRejectFriend}
-              isLoading={isLoadingRequests}
-            />
+      <HomeSidebar
+        isStudent={isStudent}
+        isStaff={isStaff}
+        summary={summary}
+        isSummaryLoading={isSummaryLoading}
+        friendRequests={friendRequests}
+        isLoadingRequests={isLoadingRequests}
+        onAcceptFriend={handleAcceptFriend}
+        onRejectFriend={handleRejectFriend}
+      />
 
-            <MiniAiRecommendationWidget />
-
-            {summary && summary.role === "mahasiswa" ? (
-              <MySkpiSummaryWidget
-                summary={summary as StudentDashboardSummary}
-                isLoading={isSummaryLoading}
-              />
-            ) : null}
-          </>
-        )}
-
-        {/* STAFF VIEW: Quick Actions & Navigation Shortcuts */}
-        {isStaff && (
-          <div className="p-5 rounded-2xl border border-border-subtle bg-white shadow-sm space-y-3">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-primary" />
-              <h2 className="text-xs font-bold text-slate-900 font-heading uppercase tracking-wider">
-                Pintasan Staf & Verifikasi
-              </h2>
-            </div>
-            <div className="space-y-2 pt-1 text-xs font-medium">
-              <Link
-                href="/moderation"
-                className="flex items-center justify-between p-2.5 rounded-xl border border-border-subtle hover:bg-slate-50 hover:text-primary transition-all group"
-              >
-                <span>Pusat Moderasi Konten & Laporan</span>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-              </Link>
-              <Link
-                href="/portfolio/review"
-                className="flex items-center justify-between p-2.5 rounded-xl border border-border-subtle hover:bg-slate-50 hover:text-primary transition-all group"
-              >
-                <span>Tinjauan Portofolio & SKPI</span>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* About CampusFolio Platform */}
-        <div className="p-5 rounded-2xl border border-border-subtle bg-white shadow-sm space-y-3">
-          <h2 className="text-xs font-bold text-slate-900 font-heading uppercase tracking-wider">
-            Tentang CampusFolio
-          </h2>
-          <p className="text-xs text-slate-600 leading-relaxed font-body">
-            Platform portofolio terintegrasi SKPI untuk mahasiswa dan program studi. Setiap karya dapat diverifikasi langsung oleh Kaprodi/Moderator.
-          </p>
-        </div>
-      </aside>
-
-      {/* M08 Feature Modals */}
       <ReportPostModal
         isOpen={Boolean(reportModalPost)}
         postId={reportModalPost?.id ?? null}
@@ -543,6 +462,22 @@ export default function HomePage() {
           setPosts((prev) => prev.filter((p) => p.id !== deletedId));
         }}
       />
+
+      {likersPostId !== null && (
+        <PostLikersModal
+          isOpen={true}
+          postId={likersPostId}
+          onClose={() => setLikersPostId(null)}
+        />
+      )}
+
+      {dmTarget && (
+        <CollaborationDmModal
+          isOpen={true}
+          recipient={dmTarget}
+          onClose={() => setDmTarget(null)}
+        />
+      )}
     </div>
   );
 }

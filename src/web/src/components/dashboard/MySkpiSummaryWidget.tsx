@@ -1,9 +1,21 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { Award, Clock, AlertTriangle, ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
+import {
+  Award,
+  Clock,
+  AlertTriangle,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  FileText,
+  ShieldCheck,
+} from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { StudentDashboardSummary } from "@/services/dashboardService";
+import { SkpiTranscriptPreviewModal } from "@/components/features/SkpiTranscriptPreviewModal";
+import { VerifySkpiModal } from "@/components/features/VerifySkpiModal";
 
 interface MySkpiSummaryWidgetProps {
   summary: StudentDashboardSummary;
@@ -11,6 +23,9 @@ interface MySkpiSummaryWidgetProps {
 }
 
 export function MySkpiSummaryWidget({ summary, isLoading = false }: MySkpiSummaryWidgetProps) {
+  const { user } = useAuth();
+  const [skpiPreviewOpen, setSkpiPreviewOpen] = useState(false);
+  const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   if (isLoading) {
     return (
       <div className="p-4 rounded-2xl border border-border-subtle bg-white shadow-sm space-y-3 animate-pulse">
@@ -126,6 +141,51 @@ export function MySkpiSummaryWidget({ summary, isLoading = false }: MySkpiSummar
       >
         + Tambah Karya Portofolio
       </Link>
+
+      <div className="grid grid-cols-2 gap-2 pt-1">
+        {user?.user_id ? (
+          <button
+            type="button"
+            onClick={() => setSkpiPreviewOpen(true)}
+            className="inline-flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">Transkrip PDF SKPI</span>
+          </button>
+        ) : (
+          <Link
+            href="/portfolio"
+            className="inline-flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">Transkrip PDF SKPI</span>
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={() => setVerifyModalOpen(true)}
+          className="inline-flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] font-semibold text-primary bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-colors"
+        >
+          <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0" />
+          <span className="truncate">Verifikasi Kode</span>
+        </button>
+      </div>
+
+      {skpiPreviewOpen && user?.user_id && (
+        <SkpiTranscriptPreviewModal
+          isOpen={true}
+          onClose={() => setSkpiPreviewOpen(false)}
+          userId={user.user_id}
+          studentNamaHint={user.nama}
+        />
+      )}
+
+      {verifyModalOpen && (
+        <VerifySkpiModal
+          isOpen={true}
+          onClose={() => setVerifyModalOpen(false)}
+        />
+      )}
     </aside>
   );
 }

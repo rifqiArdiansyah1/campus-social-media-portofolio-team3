@@ -10,6 +10,7 @@ import {
   Loader2,
   RefreshCw,
   Search,
+  Bookmark,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -28,14 +29,24 @@ import { RecommendationCard } from "@/components/explore/RecommendationCard";
 import { StudentResultCard } from "@/components/explore/StudentResultCard";
 import { PostResultCard } from "@/components/explore/PostResultCard";
 import { PortfolioResultCard } from "@/components/explore/PortfolioResultCard";
-import { CollaborationModal } from "@/components/explore/CollaborationModal";
+import { CollaborationDmModal } from "@/components/features/CollaborationDmModal";
+import { SavedBookmarksTab } from "@/components/explore/SavedBookmarksTab";
 import { EmptyState } from "@/components/common/EmptyState";
+import type { CollaborationMessageMode } from "@/types/api";
 
-type TabType = "mahasiswa" | "postingan" | "portofolio";
+type TabType = "mahasiswa" | "postingan" | "portofolio" | "tersimpan";
+
+interface DmTargetState {
+  userId: number;
+  nama: string;
+  jurusan?: string | null;
+  messageMode?: CollaborationMessageMode;
+}
 
 export default function ExplorePage() {
   const { user } = useAuth();
   const toast = useToast();
+  const isStudent = user?.role === "mahasiswa";
 
   const [activeTab, setActiveTab] = useState<TabType>("mahasiswa");
   const [searchQuery, setSearchQuery] = useState("");
@@ -56,7 +67,27 @@ export default function ExplorePage() {
   const [isLoadingRecs, setIsLoadingRecs] = useState(false);
 
   // Modal State
-  const [collaborationCandidate, setCollaborationCandidate] = useState<RecommendationItem | null>(null);
+  const [dmTarget, setDmTarget] = useState<DmTargetState | null>(null);
+
+  const handleBookmarkSync = useCallback(
+    (targetUserId: number, isBookmarked: boolean, catatan: string | null) => {
+      setRecommendations((prev) =>
+        prev.map((rec) =>
+          Number(rec.user_id) === targetUserId
+            ? { ...rec, is_bookmarked: isBookmarked, bookmark_note: catatan }
+            : rec
+        )
+      );
+      setStudents((prev) =>
+        prev.map((stud) =>
+          stud.user_id === targetUserId
+            ? { ...stud, is_bookmarked: isBookmarked, bookmark_note: catatan }
+            : stud
+        )
+      );
+    },
+    []
+  );
 
   // Fetch AI Recommendations for the seeker
   const fetchRecommendations = useCallback(async () => {
@@ -99,9 +130,14 @@ export default function ExplorePage() {
         setIsLoadingSearch(true);
         setIsSearching(true);
 
+        const targetTab = activeTab === "tersimpan" ? "mahasiswa" : activeTab;
+        if (activeTab === "tersimpan") {
+          setActiveTab("mahasiswa");
+        }
+
         const res = await searchEntities({
           q: cleanQ || undefined,
-          tipe: activeTab,
+          tipe: targetTab,
           jurusan: cleanJur || undefined,
           limit: 15,
           offset: newOffset,
@@ -110,10 +146,10 @@ export default function ExplorePage() {
         setTotalResults(res.total);
         setOffset(newOffset);
 
-        if (activeTab === "mahasiswa") {
+        if (targetTab === "mahasiswa") {
           const items = res.items as StudentSearchResult[];
           setStudents((prev) => (append ? [...prev, ...items] : items));
-        } else if (activeTab === "postingan") {
+        } else if (targetTab === "postingan") {
           const items = res.items as PostSearchResult[];
           setPosts((prev) => (append ? [...prev, ...items] : items));
         } else {
@@ -131,23 +167,32 @@ export default function ExplorePage() {
 
   // Trigger search when tab changes if already searching
   useEffect(() => {
-    if (isSearching) {
+    if (isSearching && activeTab !== "tersimpan") {
       executeSearch(0, false);
     }
   }, [activeTab, isSearching, executeSearch]);
 
   const handleTabChange = (tab: TabType) => {
+    if (tab === "tersimpan") {
+      setActiveTab("tersimpan");
+      setIsSearching(false);
+      return;
+    }
     setActiveTab(tab);
     setOffset(0);
   };
 
   const handleSkillClick = (skillName: string) => {
+    const searchTab = activeTab === "tersimpan" ? "mahasiswa" : activeTab;
+    if (activeTab === "tersimpan") {
+      setActiveTab("mahasiswa");
+    }
     setSearchQuery(skillName);
     setIsSearching(true);
     setIsLoadingSearch(true);
     searchEntities({
       q: skillName,
-      tipe: activeTab,
+      tipe: searchTab,
       jurusan: selectedJurusan.trim() || undefined,
       limit: 15,
       offset: 0,
@@ -155,8 +200,8 @@ export default function ExplorePage() {
       .then((res) => {
         setTotalResults(res.total);
         setOffset(0);
-        if (activeTab === "mahasiswa") setStudents(res.items as StudentSearchResult[]);
-        else if (activeTab === "postingan") setPosts(res.items as PostSearchResult[]);
+        if (searchTab === "mahasiswa") setStudents(res.items as StudentSearchResult[]);
+        else if (searchTab === "postingan") setPosts(res.items as PostSearchResult[]);
         else setPortfolios(res.items as PortfolioSearchResult[]);
       })
       .catch((err) => {
@@ -245,7 +290,26 @@ export default function ExplorePage() {
           <FolderCheck className="w-4 h-4" />
           <span>Portofolio Karya</span>
         </button>
+
+        {isStudent && (
+          <button
+            type="button"
+            onClick={() => handleTabChange("tersimpan")}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-heading text-xs font-bold transition-all ${
+              activeTab === "tersimpan"
+                ? "bg-primary text-white shadow-xs"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+            }`}
+          >
+            <Bookmark className="w-4 h-4" />
+            <span>Profil Tersimpan</span>
+          </button>
+        )}
       </div>
+
+      {activeTab === "tersimpan" && (
+        <SavedBookmarksTab onBookmarkMutated={handleBookmarkSync} />
+      )}
 
       {/* Spotlight AI Recommendations Banner (Stitch Screen 4) - only when on Mahasiswa tab */}
       {activeTab === "mahasiswa" && !isSearching && (
@@ -296,7 +360,15 @@ export default function ExplorePage() {
                   key={rec.user_id}
                   item={rec}
                   isFallback={isFallbackAI}
-                  onCollaborationInvite={(cand) => setCollaborationCandidate(cand)}
+                  onBookmarkUpdated={handleBookmarkSync}
+                  onCollaborationInvite={(cand) =>
+                    setDmTarget({
+                      userId: Number(cand.user_id),
+                      nama: cand.name || `Mahasiswa #${cand.user_id}`,
+                      jurusan: cand.department,
+                      messageMode: cand.message_mode,
+                    })
+                  }
                 />
               ))}
             </div>
@@ -311,7 +383,7 @@ export default function ExplorePage() {
       )}
 
       {/* Search Results Section */}
-      {isSearching && (
+      {activeTab !== "tersimpan" && isSearching && (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-700 font-heading">
@@ -350,16 +422,14 @@ export default function ExplorePage() {
                       key={s.user_id}
                       student={s}
                       onSkillClick={handleSkillClick}
+                      onBookmarkUpdated={handleBookmarkSync}
                       onCollaborationInvite={(stud) => {
                         if (stud.is_self || stud.user_id === user?.user_id) return;
-                        setCollaborationCandidate({
-                          user_id: String(stud.user_id),
-                          name: stud.nama,
-                          department: stud.jurusan,
-                          score: 0.8,
-                          matched_terms: stud.skills.map((sk) => sk.nama),
-                          complementary_skills: [],
-                          reason: "Kolaborasi pencarian profil",
+                        setDmTarget({
+                          userId: stud.user_id,
+                          nama: stud.nama,
+                          jurusan: stud.jurusan,
+                          messageMode: stud.message_mode,
                         });
                       }}
                     />
@@ -402,12 +472,19 @@ export default function ExplorePage() {
         </section>
       )}
 
-      {/* Collaboration Invite Modal */}
-      <CollaborationModal
-        isOpen={collaborationCandidate !== null}
-        candidate={collaborationCandidate}
-        onClose={() => setCollaborationCandidate(null)}
-      />
+      {/* Collaboration DM Modal */}
+      {dmTarget && (
+        <CollaborationDmModal
+          isOpen={true}
+          onClose={() => setDmTarget(null)}
+          recipient={{
+            userId: dmTarget.userId,
+            nama: dmTarget.nama,
+            jurusan: dmTarget.jurusan,
+            messageMode: dmTarget.messageMode,
+          }}
+        />
+      )}
     </div>
   );
 }

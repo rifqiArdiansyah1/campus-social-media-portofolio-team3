@@ -9,11 +9,19 @@ import {
   ShieldAlert,
   FileCheck,
   Users,
+  Heart,
+  MessageSquare,
+  MessageCircle,
   Check,
   Loader2,
 } from "lucide-react";
 import { apiClient } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import {
+  getNotificationVisualMeta,
+  NotificationIconKind,
+  resolveNotificationHref,
+} from "@/lib/notificationRouter";
 
 export interface NotificationItem {
   notification_id: number;
@@ -26,6 +34,15 @@ export interface NotificationItem {
   ref_id?: number | null;
   is_read: boolean;
   created_at: string;
+}
+
+const NOTIF_PAGE_LIMIT = 20;
+const NOTIF_SYNC_EVENT = "campusfolio:notifications-count";
+
+function broadcastUnreadCount(count: number): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent<number>(NOTIF_SYNC_EVENT, { detail: count }));
+  }
 }
 
 function formatRelativeTime(dateStr: string): string {
@@ -50,43 +67,26 @@ function formatRelativeTime(dateStr: string): string {
   }
 }
 
-function getNotificationIcon(jenis: string) {
-  switch (jenis) {
-    case "moderasi_disetujui":
-    case "skpi_terverifikasi":
-    case "pertemanan_diterima":
-      return {
-        icon: CheckCircle2,
-        bg: "bg-emerald-50 text-emerald-600",
-      };
-    case "moderasi_revisi":
-      return {
-        icon: AlertCircle,
-        bg: "bg-amber-50 text-amber-600",
-      };
-    case "moderasi_ditolak":
-    case "moderasi_takedown":
-    case "skpi_ditolak":
-      return {
-        icon: ShieldAlert,
-        bg: "bg-rose-50 text-rose-600",
-      };
-    case "laporan_selesai":
-    case "laporan_diabaikan":
-      return {
-        icon: FileCheck,
-        bg: "bg-sky-50 text-sky-600",
-      };
-    case "pertemanan_baru":
-      return {
-        icon: Users,
-        bg: "bg-indigo-50 text-indigo-600",
-      };
+function renderNotificationIcon(kind: NotificationIconKind) {
+  switch (kind) {
+    case "check_circle":
+      return CheckCircle2;
+    case "alert_circle":
+      return AlertCircle;
+    case "shield_alert":
+      return ShieldAlert;
+    case "file_check":
+      return FileCheck;
+    case "users":
+      return Users;
+    case "heart":
+      return Heart;
+    case "comment":
+      return MessageSquare;
+    case "message":
+      return MessageCircle;
     default:
-      return {
-        icon: Bell,
-        bg: "bg-slate-50 text-slate-600",
-      };
+      return Bell;
   }
 }
 
@@ -103,44 +103,81 @@ export function NotificationDropdown({ skipPolling = false }: NotificationDropdo
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [isMarkingAll, setIsMarkingAll] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Fetch unread count
+  // Sync badge across duplicate responsive instances (desktop sidebar & mobile header)
+  useEffect(() => {
+    const handleSync = (event: Event) => {
+      const customEvent = event as CustomEvent<number>;
+      if (typeof customEvent.detail === "number") {
+        setUnreadCount(customEvent.detail);
+      }
+    };
+    window.addEventListener(NOTIF_SYNC_EVENT, handleSync);
+    return () => window.removeEventListener(NOTIF_SYNC_EVENT, handleSync);
+  }, []);
+
+  const updateUnreadCount = useCallback((next: number | ((prev: number) => number)) => {
+    setUnreadCount((prev) => {
+      const resolved = typeof next === "function" ? next(prev) : next;
+      const clamped = Math.max(0, resolved);
+      if (typeof queueMicrotask === "function") {
+        queueMicrotask(() => broadcastUnreadCount(clamped));
+      } else {
+        setTimeout(() => broadcastUnreadCount(clamped), 0);
+      }
+      return clamped;
+    });
+  }, []);
+
+  // Single-source unread badge fetch
   const fetchUnreadCount = useCallback(async () => {
     if (!user) return;
     try {
       const res = await apiClient.get<{ unread_count: number }>(
         "/notifications/unread-count"
       );
-      setUnreadCount(res.data.unread_count ?? 0);
+      updateUnreadCount(res.data.unread_count ?? 0);
     } catch {
-      // Quiet ignore on polling errors
+      // Quiet ignore on background errors
     }
-  }, [user]);
+  }, [user, updateUnreadCount]);
 
-  // Fetch notification list when opened
-  const fetchNotifications = useCallback(async () => {
-    if (!user) return;
-    setIsLoading(true);
-    try {
-      const res = await apiClient.get<NotificationItem[]>("/notifications", {
-        params: { limit: 20 },
-      });
-      setNotifications(res.data ?? []);
-    } catch {
-      // Quiet ignore
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
+  // Fetch notification list with offset pagination
+  const fetchNotifications = useCallback(
+    async (offset = 0, append = false) => {
+      if (!user) return;
+      if (append) {
+        setIsLoadingMore(true);
+      } else {
+        setIsLoading(true);
+      }
+      try {
+        const res = await apiClient.get<NotificationItem[]>("/notifications", {
+          params: append ? { limit: NOTIF_PAGE_LIMIT, offset } : { limit: NOTIF_PAGE_LIMIT },
+        });
+        const items = res.data ?? [];
+        setNotifications((prev) => (append ? [...prev, ...items] : items));
+        setHasMore(items.length >= NOTIF_PAGE_LIMIT);
+      } catch {
+        // Quiet ignore
+      } finally {
+        setIsLoading(false);
+        setIsLoadingMore(false);
+      }
+    },
+    [user]
+  );
 
-  // Initial fetch & Polling every 45s (paused if tab is hidden or skipPolling enabled)
+  // Initial fetch, visibility/focus refetch, & fallback polling every 45s (only on primary instance)
   useEffect(() => {
-    fetchUnreadCount();
+    if (!user || skipPolling) return;
 
-    if (skipPolling) return;
+    fetchUnreadCount();
 
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "visible") {
@@ -148,30 +185,33 @@ export function NotificationDropdown({ skipPolling = false }: NotificationDropdo
       }
     }, 45000);
 
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
+    const handleVisibilityOrFocus = () => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
         fetchUnreadCount();
       }
     };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+    window.addEventListener("focus", handleVisibilityOrFocus);
 
     return () => {
       clearInterval(interval);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+      window.removeEventListener("focus", handleVisibilityOrFocus);
     };
-  }, [fetchUnreadCount, skipPolling]);
+  }, [user, fetchUnreadCount, skipPolling]);
 
   // Auto-close on route change
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
 
-  // Load list when opening
+  // Load list & refresh badge when opening
   useEffect(() => {
     if (isOpen) {
-      fetchNotifications();
+      fetchNotifications(0, false);
+      fetchUnreadCount();
     }
-  }, [isOpen, fetchNotifications]);
+  }, [isOpen, fetchNotifications, fetchUnreadCount]);
 
   // Close on Escape or click outside
   useEffect(() => {
@@ -197,7 +237,7 @@ export function NotificationDropdown({ skipPolling = false }: NotificationDropdo
     };
   }, [isOpen]);
 
-  // Mark single as read & navigate
+  // Mark single as read & navigate safely via origin-validated deep-link router
   const handleItemClick = async (item: NotificationItem) => {
     if (!item.is_read) {
       try {
@@ -207,7 +247,7 @@ export function NotificationDropdown({ skipPolling = false }: NotificationDropdo
             n.notification_id === item.notification_id ? { ...n, is_read: true } : n
           )
         );
-        setUnreadCount((c) => Math.max(0, c - 1));
+        updateUnreadCount((c) => Math.max(0, c - 1));
       } catch {
         // Continue navigation even if read sync fails
       }
@@ -215,8 +255,9 @@ export function NotificationDropdown({ skipPolling = false }: NotificationDropdo
 
     setIsOpen(false);
 
-    if (item.tautan && item.tautan.startsWith("/")) {
-      router.push(item.tautan);
+    const targetHref = resolveNotificationHref(item);
+    if (targetHref) {
+      router.push(targetHref);
     }
   };
 
@@ -226,7 +267,7 @@ export function NotificationDropdown({ skipPolling = false }: NotificationDropdo
     try {
       await apiClient.patch("/notifications/read-all");
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
-      setUnreadCount(0);
+      updateUnreadCount(0);
     } catch {
       // Quiet ignore
     } finally {
@@ -243,9 +284,7 @@ export function NotificationDropdown({ skipPolling = false }: NotificationDropdo
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={
-          unreadCount > 0
-            ? `${unreadCount} notifikasi belum dibaca`
-            : "Notifikasi"
+          unreadCount > 0 ? `${unreadCount} notifikasi belum dibaca` : "Notifikasi"
         }
         aria-expanded={isOpen}
         aria-haspopup="true"
@@ -255,7 +294,7 @@ export function NotificationDropdown({ skipPolling = false }: NotificationDropdo
         {unreadCount > 0 && (
           <span
             data-testid="notification-badge"
-            className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold text-white bg-rose-500 rounded-full border-2 border-white shadow-sm"
+            className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold text-white bg-accent-coral-accessible rounded-full border-2 border-white shadow-sm"
           >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
@@ -272,11 +311,9 @@ export function NotificationDropdown({ skipPolling = false }: NotificationDropdo
           {/* Header */}
           <div className="px-4 py-3 border-b border-border-subtle flex items-center justify-between bg-surface-canvas/60">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-slate-900 font-heading">
-                Notifikasi
-              </h2>
+              <h2 className="text-sm font-bold text-slate-900 font-heading">Notifikasi</h2>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700">
+                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-accent-coral-accessible">
                   {unreadCount} baru
                 </span>
               )}
@@ -287,7 +324,7 @@ export function NotificationDropdown({ skipPolling = false }: NotificationDropdo
                 type="button"
                 onClick={handleMarkAllAsRead}
                 disabled={isMarkingAll}
-                className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors flex items-center gap-1 disabled:opacity-50"
+                className="text-xs font-semibold text-primary hover:text-primary-container transition-colors flex items-center gap-1 disabled:opacity-50"
               >
                 {isMarkingAll ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -313,60 +350,70 @@ export function NotificationDropdown({ skipPolling = false }: NotificationDropdo
                 </p>
               </div>
             ) : (
-              notifications.map((item) => {
-                const { icon: IconComp, bg } = getNotificationIcon(item.jenis);
-                return (
-                  <div
-                    key={item.notification_id}
-                    onClick={() => handleItemClick(item)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        handleItemClick(item);
-                      }
-                    }}
-                    className={`w-full text-left p-3.5 flex items-start gap-3 transition-colors cursor-pointer hover:bg-slate-50 focus:outline-none focus:bg-slate-50 ${
-                      !item.is_read ? "bg-primary/5" : "bg-white"
-                    }`}
-                  >
-                    <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${bg}`}
+              <>
+                {notifications.map((item) => {
+                  const visual = getNotificationVisualMeta(item.jenis);
+                  const IconComp = renderNotificationIcon(visual.iconKind);
+                  return (
+                    <button
+                      type="button"
+                      key={item.notification_id}
+                      onClick={() => handleItemClick(item)}
+                      className={`w-full text-left p-3.5 flex items-start gap-3 transition-colors cursor-pointer hover:bg-slate-50 focus:outline-none focus:bg-slate-50 ${
+                        !item.is_read ? "bg-primary/5" : "bg-white"
+                      }`}
                     >
-                      <IconComp className="w-4 h-4" />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <p
-                          className={`text-xs truncate ${
-                            !item.is_read
-                              ? "font-bold text-slate-900"
-                              : "font-semibold text-slate-700"
-                          }`}
-                        >
-                          {item.judul}
-                        </p>
-                        <span className="text-[10px] text-slate-400 flex-shrink-0">
-                          {formatRelativeTime(item.created_at)}
-                        </span>
+                      <div
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${visual.badgeClassName}`}
+                      >
+                        <IconComp className="w-4 h-4" />
                       </div>
 
-                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                        {item.isi}
-                      </p>
-                    </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-1 mb-0.5">
+                          <p
+                            className={`text-xs truncate ${
+                              !item.is_read
+                                ? "font-bold text-slate-900"
+                                : "font-semibold text-slate-700"
+                            }`}
+                          >
+                            {item.judul}
+                          </p>
+                          <span className="text-[10px] text-slate-400 flex-shrink-0">
+                            {formatRelativeTime(item.created_at)}
+                          </span>
+                        </div>
 
-                    {!item.is_read && (
-                      <span
-                        className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-1.5"
-                        title="Belum dibaca"
-                      />
-                    )}
+                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          {item.isi}
+                        </p>
+                      </div>
+
+                      {!item.is_read && (
+                        <span
+                          className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-1.5"
+                          title="Belum dibaca"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+
+                {hasMore && (
+                  <div className="p-2.5 text-center bg-slate-50/70">
+                    <button
+                      type="button"
+                      disabled={isLoadingMore}
+                      onClick={() => fetchNotifications(notifications.length, true)}
+                      className="text-xs font-semibold text-primary hover:underline disabled:opacity-50 inline-flex items-center gap-1.5"
+                    >
+                      {isLoadingMore && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                      <span>{isLoadingMore ? "Memuat..." : "Muat lebih banyak"}</span>
+                    </button>
                   </div>
-                );
-              })
+                )}
+              </>
             )}
           </div>
         </div>

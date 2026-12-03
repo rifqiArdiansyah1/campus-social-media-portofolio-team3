@@ -7,6 +7,8 @@ import { apiClient } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/utils";
 import { PortfolioStatusBadge, PortfolioStatus } from "@/components/common/PortfolioStatusBadge";
 import { SkillSelector, SelectedSkill } from "@/components/features/SkillSelector";
+import { SkpiTranscriptPreviewModal } from "@/components/features/SkpiTranscriptPreviewModal";
+import { VerifySkpiModal } from "@/components/features/VerifySkpiModal";
 import {
   FolderKanban,
   Plus,
@@ -18,6 +20,8 @@ import {
   RotateCcw,
   Award,
   BookOpen,
+  FileText,
+  ShieldCheck,
   FileCheck,
   AlertCircle,
   Loader2,
@@ -77,6 +81,8 @@ export default function PortfolioPage() {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [editingItem, setEditingItem] = useState<PortfolioItem | null>(null);
+  const [skpiPreviewOpen, setSkpiPreviewOpen] = useState<boolean>(false);
+  const [verifySkpiOpen, setVerifySkpiOpen] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
@@ -303,14 +309,34 @@ export default function PortfolioPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => handleOpenModal()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white font-semibold text-xs shadow-sm hover:bg-primary/90 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Tambah Portofolio</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSkpiPreviewOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-xs transition-colors"
+          >
+            <FileText className="w-4 h-4" />
+            <span>Transkrip PDF SKPI</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setVerifySkpiOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary border border-indigo-200 font-semibold text-xs transition-colors"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>Verifikasi Kode SKPI</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleOpenModal()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white font-semibold text-xs shadow-sm hover:bg-primary/90 transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Tambah Portofolio</span>
+          </button>
+        </div>
       </div>
 
       {/* SKPI Summary Card */}
@@ -812,6 +838,22 @@ export default function PortfolioPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {skpiPreviewOpen && user?.user_id && (
+        <SkpiTranscriptPreviewModal
+          isOpen={true}
+          onClose={() => setSkpiPreviewOpen(false)}
+          userId={user.user_id}
+          studentNamaHint={user.nama}
+        />
+      )}
+
+      {verifySkpiOpen && (
+        <VerifySkpiModal
+          isOpen={true}
+          onClose={() => setVerifySkpiOpen(false)}
+        />
       )}
     </div>
   );

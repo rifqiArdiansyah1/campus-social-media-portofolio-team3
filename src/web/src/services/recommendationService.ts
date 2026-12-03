@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api";
+import type { CollaborationMessageMode } from "@/types/api";
 
 export interface RecommendationItem {
   user_id: string;
@@ -11,6 +12,11 @@ export interface RecommendationItem {
   complementary_skills: string[];
   reason: string;
   friendship_status?: string | null;
+  can_bookmark?: boolean;
+  is_bookmarked?: boolean;
+  bookmark_note?: string | null;
+  can_message?: boolean;
+  message_mode?: CollaborationMessageMode;
 }
 
 export interface RecommendationResponse {

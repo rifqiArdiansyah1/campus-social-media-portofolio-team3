@@ -1,23 +1,33 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { UserPlus, Check, CheckCircle2, ExternalLink } from "lucide-react";
+import {
+  UserPlus,
+  Check,
+  CheckCircle2,
+  ExternalLink,
+  Bookmark,
+  MessageSquare,
+} from "lucide-react";
 import { StudentSearchResult } from "@/services/searchService";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { apiClient } from "@/lib/api";
+import { BookmarkNoteModal } from "@/components/features/BookmarkNoteModal";
 
 interface StudentResultCardProps {
   student: StudentSearchResult;
   onCollaborationInvite?: (student: StudentSearchResult) => void;
   onSkillClick?: (skillName: string) => void;
+  onBookmarkUpdated?: (targetUserId: number, isBookmarked: boolean, catatan: string | null) => void;
 }
 
 export const StudentResultCard: React.FC<StudentResultCardProps> = ({
   student,
   onCollaborationInvite,
   onSkillClick,
+  onBookmarkUpdated,
 }) => {
   const { user } = useAuth();
   const toast = useToast();
@@ -25,6 +35,19 @@ export const StudentResultCard: React.FC<StudentResultCardProps> = ({
   const isSelf = Boolean(student.is_self || student.friendship_status === "self" || (user && user.user_id === student.user_id));
   const [friendStatus, setFriendStatus] = useState<string | null>(student.friendship_status);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isBookmarked, setIsBookmarked] = useState(Boolean(student.is_bookmarked));
+  const [bookmarkNote, setBookmarkNote] = useState<string | null>(student.bookmark_note ?? null);
+  const [bookmarkModalOpen, setBookmarkModalOpen] = useState(false);
+
+  useEffect(() => {
+    setIsBookmarked(Boolean(student.is_bookmarked));
+    setBookmarkNote(student.bookmark_note ?? null);
+  }, [student.is_bookmarked, student.bookmark_note]);
+
+  const canMessage =
+    student.can_message &&
+    student.message_mode !== "unavailable" &&
+    student.message_mode !== "forbidden";
 
   const initials = student.nama
     ? student.nama
@@ -96,6 +119,21 @@ export const StudentResultCard: React.FC<StudentResultCardProps> = ({
               </p>
             </div>
           </div>
+          {isStudent && !isSelf && student.can_bookmark && (
+            <button
+              type="button"
+              onClick={() => setBookmarkModalOpen(true)}
+              aria-label={isBookmarked ? `Edit bookmark ${student.nama}` : `Simpan ${student.nama}`}
+              title={isBookmarked ? "Edit Bookmark & Catatan" : "Simpan ke Profil Tersimpan"}
+              className={`p-2 rounded-xl border transition-colors flex-shrink-0 ${
+                isBookmarked
+                  ? "bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100"
+                  : "bg-slate-50 border-slate-200 text-slate-500 hover:text-amber-700 hover:bg-amber-50"
+              }`}
+            >
+              <Bookmark className={`w-4 h-4 ${isBookmarked ? "fill-current" : ""}`} />
+            </button>
+          )}
         </div>
 
         {/* Bio */}
@@ -133,7 +171,7 @@ export const StudentResultCard: React.FC<StudentResultCardProps> = ({
       </div>
 
       {/* Action Footer */}
-      <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+      <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
         <Link
           href={`/profile/${student.user_id}`}
           className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
@@ -142,37 +180,67 @@ export const StudentResultCard: React.FC<StudentResultCardProps> = ({
           <ExternalLink className="w-3.5 h-3.5" />
         </Link>
 
-        {isSelf ? (
-          <span className="inline-flex items-center gap-1 text-xs text-primary bg-primary/10 px-2.5 py-1 rounded-lg border border-primary/20 font-semibold">
-            Profil Anda
-          </span>
-        ) : isStudent ? (
-          friendStatus === "diterima" ? (
-            <span className="inline-flex items-center gap-1 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 font-medium">
-              <Check className="w-3.5 h-3.5" />
-              <span>Berteman</span>
-            </span>
-          ) : friendStatus === "menunggu" ? (
-            <span className="inline-flex items-center gap-1 text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 font-medium">
-              <span>Menunggu</span>
-            </span>
-          ) : (
+        <div className="flex items-center gap-2 flex-wrap">
+          {isStudent && !isSelf && canMessage && (
             <button
               type="button"
-              disabled={isSubmitting}
-              onClick={handleSendFriendRequest}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-primary hover:text-white text-slate-700 text-xs font-semibold transition active:scale-95 disabled:opacity-50"
+              onClick={() => onCollaborationInvite?.(student)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-primary border border-indigo-200 text-xs font-semibold transition"
             >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>Tambah Teman</span>
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Pesan</span>
             </button>
-          )
-        ) : (
-          <span className="inline-flex items-center gap-1 text-xs text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200 font-medium">
-            <span>Mahasiswa</span>
-          </span>
-        )}
+          )}
+
+          {isSelf ? (
+            <span className="inline-flex items-center gap-1 text-xs text-primary bg-primary/10 px-2.5 py-1 rounded-lg border border-primary/20 font-semibold">
+              Profil Anda
+            </span>
+          ) : isStudent ? (
+            friendStatus === "diterima" ? (
+              <span className="inline-flex items-center gap-1 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 font-medium">
+                <Check className="w-3.5 h-3.5" />
+                <span>Berteman</span>
+              </span>
+            ) : friendStatus === "menunggu" ? (
+              <span className="inline-flex items-center gap-1 text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 font-medium">
+                <span>Menunggu</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={handleSendFriendRequest}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-primary hover:text-white text-slate-700 text-xs font-semibold transition active:scale-95 disabled:opacity-50"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Tambah Teman</span>
+              </button>
+            )
+          ) : (
+            <span className="inline-flex items-center gap-1 text-xs text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200 font-medium">
+              <span>Mahasiswa</span>
+            </span>
+          )}
+        </div>
       </div>
+
+      {bookmarkModalOpen && (
+        <BookmarkNoteModal
+          isOpen={true}
+          onClose={() => setBookmarkModalOpen(false)}
+          targetUserId={student.user_id}
+          targetNama={student.nama}
+          targetJurusan={student.jurusan}
+          initialBookmarked={isBookmarked}
+          initialNote={bookmarkNote}
+          onSaved={(status) => {
+            setIsBookmarked(status.is_bookmarked);
+            setBookmarkNote(status.catatan ?? null);
+            onBookmarkUpdated?.(student.user_id, status.is_bookmarked, status.catatan ?? null);
+          }}
+        />
+      )}
     </article>
   );
 };

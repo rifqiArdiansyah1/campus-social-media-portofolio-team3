@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useChatOptional } from "@/context/ChatContext";
 import { getInitials } from "@/lib/utils";
 import { NotificationDropdown } from "@/components/layout/NotificationDropdown";
 import { apiClient } from "@/lib/api";
@@ -12,6 +13,7 @@ import {
   Users,
   Compass,
   FolderKanban,
+  MessageCircle,
   CheckSquare,
   ShieldAlert,
   User,
@@ -21,12 +23,21 @@ import {
   GraduationCap,
 } from "lucide-react";
 
+interface NavItem {
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: number;
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, role, logout } = useAuth();
+  const { totalUnread: unreadMessagesCount } = useChatOptional();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [incomingCount, setIncomingCount] = useState<number>(0);
 
+  const isStudent = role === "mahasiswa";
   const isStaff = role === "moderator" || role === "admin";
 
   useEffect(() => {
@@ -42,11 +53,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [user, role, pathname]);
 
-  // Desktop Sidebar Navigation Items
-  const navItems = [
+  const navItems: NavItem[] = [
     { label: "Beranda", href: "/home", icon: Home },
     { label: "Jejaring Teman", href: "/friends", icon: Users, badge: incomingCount },
     { label: "Jelajah Rekomendasi", href: "/explore", icon: Compass },
+    ...(isStudent
+      ? [
+          {
+            label: "Pesan",
+            href: "/messages",
+            icon: MessageCircle,
+            badge: unreadMessagesCount,
+          },
+        ]
+      : []),
     { label: "Portofolio", href: "/portfolio", icon: FolderKanban },
     ...(isStaff
       ? [
@@ -57,12 +77,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { label: "Profil", href: `/profile/${user?.id ?? user?.user_id ?? "me"}`, icon: User },
   ];
 
-  // Mobile Bottom Bar Navigation (3 primary slots + "Lainnya" trigger)
-  const mobilePrimaryNav = [
-    { label: "Beranda", href: "/home", icon: Home },
-    { label: "Jelajah", href: "/explore", icon: Compass },
-    { label: "Portofolio", href: "/portfolio", icon: FolderKanban },
-  ];
+  // Mobile Bottom Bar Navigation (< 1024px):
+  // - Mahasiswa: 4 slot utama (Beranda, Jelajah, Pesan, Portofolio) + Lainnya (Jejaring Teman, Profil, Keluar)
+  // - Staf: 3 slot utama (Beranda, Jelajah, Portofolio) + Lainnya (Tinjauan SKPI, Moderasi, Profil, Keluar)
+  const mobilePrimaryNav: NavItem[] = isStudent
+    ? [
+        { label: "Beranda", href: "/home", icon: Home },
+        { label: "Jelajah", href: "/explore", icon: Compass },
+        { label: "Pesan", href: "/messages", icon: MessageCircle, badge: unreadMessagesCount },
+        { label: "Portofolio", href: "/portfolio", icon: FolderKanban },
+      ]
+    : [
+        { label: "Beranda", href: "/home", icon: Home },
+        { label: "Jelajah", href: "/explore", icon: Compass },
+        { label: "Portofolio", href: "/portfolio", icon: FolderKanban },
+      ];
 
   const checkIsActive = (item: { label: string; href: string }) => {
     if (item.label === "Profil" && (pathname?.startsWith("/profile") ?? false)) {
@@ -75,7 +104,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-surface-canvas flex flex-col lg:flex-row">
       {/* DESKTOP SIDEBAR (>= 1024px) */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-border-subtle z-30">
-        {/* Brand Header */}
         <div className="h-16 flex items-center justify-between px-5 border-b border-border-subtle">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center font-bold shadow-sm">
@@ -93,7 +121,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <NotificationDropdown />
         </div>
 
-        {/* Navigation Items */}
         <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
           {navItems.map((item) => {
             const isActive = checkIsActive(item);
@@ -114,7 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {Boolean(badgeValue && badgeValue > 0) && (
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                      isActive ? "bg-white text-primary" : "bg-rose-500 text-white"
+                      isActive ? "bg-white text-primary" : "bg-accent-coral-accessible text-white"
                     }`}
                   >
                     {badgeValue && badgeValue > 99 ? "99+" : badgeValue}
@@ -125,7 +152,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        {/* User Footer Profile */}
         <div className="p-4 border-t border-border-subtle bg-surface-container-low/50">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -176,13 +202,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             {!mobileMenuOpen && incomingCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white" />
+              <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-accent-coral-accessible rounded-full border-2 border-white" />
             )}
           </button>
         </div>
       </header>
 
-      {/* MOBILE DRAWER / SHEET FOR "MORE" MENU (< 1024px) */}
+      {/* MOBILE DRAWER FOR "LAINNYA" (< 1024px) */}
       {mobileMenuOpen && (
         <div
           role="dialog"
@@ -199,7 +225,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Menu Lengkap
               </span>
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(false)}
+                aria-label="Tutup menu mobile"
                 className="p-1 rounded-md text-slate-400 hover:text-slate-600"
               >
                 <X className="w-5 h-5" />
@@ -227,7 +255,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     {Boolean(badgeValue && badgeValue > 0) && (
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          isActive ? "bg-white text-primary" : "bg-rose-500 text-white"
+                          isActive
+                            ? "bg-white text-primary"
+                            : "bg-accent-coral-accessible text-white"
                         }`}
                       >
                         {badgeValue && badgeValue > 99 ? "99+" : badgeValue}
@@ -279,21 +309,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* MOBILE / TABLET BOTTOM NAVIGATION (< 1024px) */}
       <nav
         aria-label="Navigasi bawah mobile"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-border-subtle h-16 px-4 flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-border-subtle h-16 px-2 flex items-center justify-around"
       >
         {mobilePrimaryNav.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = checkIsActive(item);
           const IconComponent = item.icon;
+          const badgeVal = item.badge;
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center w-16 py-1 text-center transition-colors ${
+              className={`relative flex flex-col items-center justify-center w-14 sm:w-16 py-1 text-center transition-colors ${
                 isActive ? "text-primary font-bold" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               <IconComponent className="w-5 h-5" />
-              <span className="text-[11px] mt-1 tracking-tight">{item.label}</span>
+              <span className="text-[10px] sm:text-[11px] mt-1 tracking-tight truncate max-w-full">
+                {item.label}
+              </span>
+              {Boolean(badgeVal && badgeVal > 0) && (
+                <span className="absolute top-0.5 right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-accent-coral-accessible text-white text-[9px] font-bold flex items-center justify-center border border-white">
+                  {badgeVal && badgeVal > 99 ? "99+" : badgeVal}
+                </span>
+              )}
             </Link>
           );
         })}
@@ -301,12 +339,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
-          className="flex flex-col items-center justify-center w-16 py-1 text-center text-slate-500 hover:text-slate-900 transition-colors relative"
+          className="flex flex-col items-center justify-center w-14 sm:w-16 py-1 text-center text-slate-500 hover:text-slate-900 transition-colors relative"
         >
           <Menu className="w-5 h-5" />
-          <span className="text-[11px] mt-1 tracking-tight">Lainnya</span>
+          <span className="text-[10px] sm:text-[11px] mt-1 tracking-tight">Lainnya</span>
           {incomingCount > 0 && (
-            <span className="absolute top-1 right-3 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white" />
+            <span className="absolute top-1 right-2.5 w-2.5 h-2.5 bg-accent-coral-accessible rounded-full border-2 border-white" />
           )}
         </button>
       </nav>

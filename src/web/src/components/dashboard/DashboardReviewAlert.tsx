@@ -12,6 +12,7 @@ import {
   Users,
   Award,
   Trash2,
+  MessageSquareText,
 } from "lucide-react";
 import {
   AdminDashboardSummary,
@@ -25,8 +26,10 @@ interface DashboardReviewAlertProps {
 export function DashboardReviewAlert({ summary }: DashboardReviewAlertProps) {
   if (summary.role === "moderator") {
     const isUnconfigured = !summary.is_jurusan_configured || !summary.jurusan;
+    const pendingComments = summary.pending_comments ?? 0;
     const totalPending =
       summary.pending_posts +
+      pendingComments +
       summary.pending_reports +
       summary.pending_portfolio_reviews;
 
@@ -81,26 +84,26 @@ export function DashboardReviewAlert({ summary }: DashboardReviewAlertProps) {
             <span>Semua antrean prodi telah terselesaikan. Tidak ada postingan atau portofolio tertunda.</span>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* 1. Pending Posts */}
             <Link
               href="/moderation?tab=posts"
-              className="p-3 rounded-xl border border-border-subtle hover:border-primary/50 hover:bg-slate-50 transition-all flex items-center justify-between group"
+              className="p-3 rounded-xl border border-border-subtle hover:border-primary/50 hover:bg-slate-50 transition-all flex items-center justify-between gap-2 group"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="p-2 rounded-lg bg-blue-50 text-blue-600 flex-shrink-0">
                   <FileCheck2 className="w-4 h-4" />
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-900 group-hover:text-primary transition-colors">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-slate-900 group-hover:text-primary transition-colors truncate">
                     Post Pending
                   </p>
-                  <p className="text-[11px] text-slate-500">Menunggu review</p>
+                  <p className="text-[11px] text-slate-500 truncate">Menunggu review</p>
                 </div>
               </div>
               <span
                 data-testid="badge-pending-posts"
-                className={`text-xs font-bold px-2 py-0.5 rounded-md ${
+                className={`flex-shrink-0 text-xs font-bold px-2 py-0.5 rounded-md ${
                   summary.pending_posts > 0
                     ? "bg-blue-100 text-blue-800"
                     : "bg-slate-100 text-slate-500"
@@ -110,25 +113,53 @@ export function DashboardReviewAlert({ summary }: DashboardReviewAlertProps) {
               </span>
             </Link>
 
-            {/* 2. Pending Reports */}
+            {/* 2. Pending Comments (AI-2) */}
+            <Link
+              href="/moderation?tab=comments"
+              className="p-3 rounded-xl border border-border-subtle hover:border-primary/50 hover:bg-slate-50 transition-all flex items-center justify-between gap-2 group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600 flex-shrink-0">
+                  <MessageSquareText className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-slate-900 group-hover:text-primary transition-colors truncate">
+                    Komentar Pending
+                  </p>
+                  <p className="text-[11px] text-slate-500 truncate">Moderasi AI-2</p>
+                </div>
+              </div>
+              <span
+                data-testid="badge-pending-comments"
+                className={`flex-shrink-0 text-xs font-bold px-2 py-0.5 rounded-md ${
+                  pendingComments > 0
+                    ? "bg-indigo-100 text-indigo-800"
+                    : "bg-slate-100 text-slate-500"
+                }`}
+              >
+                {pendingComments}
+              </span>
+            </Link>
+
+            {/* 3. Pending Reports */}
             <Link
               href="/moderation?tab=reports"
-              className="p-3 rounded-xl border border-border-subtle hover:border-primary/50 hover:bg-slate-50 transition-all flex items-center justify-between group"
+              className="p-3 rounded-xl border border-border-subtle hover:border-primary/50 hover:bg-slate-50 transition-all flex items-center justify-between gap-2 group"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="p-2 rounded-lg bg-rose-50 text-rose-600">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="p-2 rounded-lg bg-rose-50 text-rose-600 flex-shrink-0">
                   <Flag className="w-4 h-4" />
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-900 group-hover:text-primary transition-colors">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-slate-900 group-hover:text-primary transition-colors truncate">
                     Laporan Masuk
                   </p>
-                  <p className="text-[11px] text-slate-500">Perlu diproses</p>
+                  <p className="text-[11px] text-slate-500 truncate">Perlu diproses</p>
                 </div>
               </div>
               <span
                 data-testid="badge-pending-reports"
-                className={`text-xs font-bold px-2 py-0.5 rounded-md ${
+                className={`flex-shrink-0 text-xs font-bold px-2 py-0.5 rounded-md ${
                   summary.pending_reports > 0
                     ? "bg-rose-100 text-rose-800"
                     : "bg-slate-100 text-slate-500"
@@ -138,25 +169,25 @@ export function DashboardReviewAlert({ summary }: DashboardReviewAlertProps) {
               </span>
             </Link>
 
-            {/* 3. Pending Portfolio Reviews */}
+            {/* 4. Pending Portfolio Reviews */}
             <Link
               href="/moderation?tab=portfolio"
-              className="p-3 rounded-xl border border-border-subtle hover:border-primary/50 hover:bg-slate-50 transition-all flex items-center justify-between group"
+              className="p-3 rounded-xl border border-border-subtle hover:border-primary/50 hover:bg-slate-50 transition-all flex items-center justify-between gap-2 group"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="p-2 rounded-lg bg-amber-50 text-amber-600">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="p-2 rounded-lg bg-amber-50 text-amber-600 flex-shrink-0">
                   <Award className="w-4 h-4" />
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-900 group-hover:text-primary transition-colors">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-slate-900 group-hover:text-primary transition-colors truncate">
                     Tinjauan SKPI
                   </p>
-                  <p className="text-[11px] text-slate-500">Validasi sertifikat/karya</p>
+                  <p className="text-[11px] text-slate-500 truncate">Validasi sertifikat/karya</p>
                 </div>
               </div>
               <span
                 data-testid="badge-pending-portfolios"
-                className={`text-xs font-bold px-2 py-0.5 rounded-md ${
+                className={`flex-shrink-0 text-xs font-bold px-2 py-0.5 rounded-md ${
                   summary.pending_portfolio_reviews > 0
                     ? "bg-amber-100 text-amber-800"
                     : "bg-slate-100 text-slate-500"
@@ -227,7 +258,10 @@ export function DashboardReviewAlert({ summary }: DashboardReviewAlertProps) {
             <span className="text-[11px] font-medium">Antrean Total</span>
           </div>
           <p className="text-base font-bold text-amber-900">
-            {adminSummary.pending_posts + adminSummary.pending_reports + adminSummary.pending_portfolio_reviews}
+            {adminSummary.pending_posts +
+              (adminSummary.pending_comments ?? 0) +
+              adminSummary.pending_reports +
+              adminSummary.pending_portfolio_reviews}
           </p>
         </div>
 

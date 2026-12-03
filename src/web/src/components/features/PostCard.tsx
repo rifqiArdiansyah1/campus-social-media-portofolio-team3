@@ -2,9 +2,11 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import {
   Heart,
+  MessageCircle,
   MessageSquare,
   MoreHorizontal,
   ShieldAlert,
@@ -40,6 +42,9 @@ export interface PostViewModel {
   likes_count?: number;
   comments_count?: number;
   is_liked?: boolean;
+  can_like?: boolean;
+  can_comment?: boolean;
+  can_message_author?: boolean;
   is_owner?: boolean;
   can_takedown?: boolean;
   can_report?: boolean;
@@ -50,8 +55,11 @@ export interface PostViewModel {
 
 export interface PostCardProps {
   post: PostViewModel;
+  detailHref?: string;
   onLike?: (postId: number) => void;
+  onOpenLikes?: (postId: number) => void;
   onComment?: (postId: number) => void;
+  onMessageAuthor?: (post: PostViewModel) => void;
   onTakedown?: (postId: number) => void;
   onReport?: (postId: number) => void;
   onDelete?: (postId: number) => void;
@@ -60,8 +68,11 @@ export interface PostCardProps {
 
 export function PostCard({
   post,
+  detailHref,
   onLike,
+  onOpenLikes,
   onComment,
+  onMessageAuthor,
   onTakedown,
   onReport,
   onDelete,
@@ -309,33 +320,73 @@ export function PostCard({
       )}
 
       {/* Footer / Reactions */}
-      <div className="pt-3 border-t border-border-subtle flex items-center justify-between text-xs text-slate-500 font-medium">
-        <div className="flex items-center gap-5">
-          <button
-            type="button"
-            onClick={() => onLike && onLike(post.id)}
-            className={`flex items-center gap-1.5 transition-colors ${
-              post.is_liked ? "text-rose-600 font-semibold" : "hover:text-slate-800"
-            }`}
-            aria-label={post.is_liked ? "Batal suka" : "Sukai postingan"}
-          >
-            <Heart className={`w-4 h-4 ${post.is_liked ? "fill-current" : ""}`} />
-            <span>{post.likes_count ?? 0}</span>
-          </button>
+      <div className="pt-3 border-t border-border-subtle flex items-center justify-between gap-2 flex-wrap text-xs text-slate-500 font-medium">
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onLike && onLike(post.id)}
+              disabled={post.can_like === false}
+              aria-pressed={Boolean(post.is_liked)}
+              aria-label={post.is_liked ? "Batal suka" : "Sukai postingan"}
+              className={`p-1 -ml-1 rounded-lg transition-colors disabled:opacity-50 ${
+                post.is_liked
+                  ? "text-accent-coral-accessible font-semibold"
+                  : "hover:text-slate-800 hover:bg-slate-100"
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${post.is_liked ? "fill-current" : ""}`} />
+            </button>
+            {onOpenLikes ? (
+              <button
+                type="button"
+                onClick={() => onOpenLikes(post.id)}
+                aria-label={`Lihat ${post.likes_count ?? 0} penyuka`}
+                className="px-1 py-0.5 rounded hover:bg-slate-100 hover:text-slate-800 transition-colors"
+              >
+                {post.likes_count ?? 0}
+              </button>
+            ) : (
+              <span>{post.likes_count ?? 0}</span>
+            )}
+          </div>
 
-          <button
-            type="button"
-            onClick={() => onComment && onComment(post.id)}
-            className="flex items-center gap-1.5 hover:text-slate-800 transition-colors"
-            aria-label="Komentar"
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>{post.comments_count ?? 0}</span>
-          </button>
+          {detailHref ? (
+            <Link
+              href={detailHref}
+              className="flex items-center gap-1.5 hover:text-slate-800 transition-colors"
+              aria-label="Komentar"
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span>{post.comments_count ?? 0}</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onComment && onComment(post.id)}
+              className="flex items-center gap-1.5 hover:text-slate-800 transition-colors"
+              aria-label="Komentar"
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span>{post.comments_count ?? 0}</span>
+            </button>
+          )}
+
+          {post.can_message_author && onMessageAuthor && (
+            <button
+              type="button"
+              onClick={() => onMessageAuthor(post)}
+              className="flex items-center gap-1.5 text-primary hover:text-primary-container transition-colors font-semibold"
+              aria-label={`Kirim pesan kolaborasi ke ${post.author_name}`}
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Pesan</span>
+            </button>
+          )}
         </div>
 
         {isRecruiting && (
-          <span className="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-md border border-rose-100">
+          <span className="text-[11px] font-semibold text-accent-coral-accessible bg-rose-50 px-2.5 py-0.5 rounded-md border border-rose-100">
             Terbuka untuk Kolaborasi
           </span>
         )}
